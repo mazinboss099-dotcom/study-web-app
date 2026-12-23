@@ -12,7 +12,7 @@
     body { margin: 0; background: #0b0b0c; color: #f5d061; min-height: 100vh; }
     .hidden { display: none !important; }
 
-    /* شاشة البداية: أسود وذهبي فقط */
+    /* شاشة البداية وإدخال الاسم: أسود وذهبي فقط */
     .gate-screen {
       min-height: 100vh;
       width: 100%;
@@ -150,11 +150,19 @@
 </head>
 <body>
 
-  <!-- شاشة البداية: تظهر فقط لمن لم يثبّت التطبيق بعد -->
+  <!-- شاشة البداية وإدخال الاسم -->
   <div id="onboardingGate" class="gate-screen hidden">
     <div class="gate-box">
       <h1 class="gate-title">مازن للتربية والتعليم</h1>
-      <button id="installBtn" class="btn-gold" type="button">تنزيل التطبيق</button>
+
+      <div id="installStep">
+        <button id="installBtn" class="btn-gold" type="button">تنزيل التطبيق</button>
+      </div>
+
+      <div id="nameStep" class="hidden" style="margin-top: 20px;">
+        <input id="userNameInput" type="text" placeholder="اكتب اسمك..." autocomplete="name" />
+        <button id="saveNameBtn" class="btn-gold" style="margin-top: 12px;" type="button">متابعة</button>
+      </div>
     </div>
   </div>
 
@@ -296,7 +304,37 @@
         return "fallback:" + normalized;
       }
 
-      // الدخول التلقائي بدون إظهار شاشة التثبيت لمن ثبّت التطبيق
+      // الدردشة: الاسم وحالة الاتصال فقط
+      const CHAT_KEY = "mazen_chat_gold_v1";
+      const chatUsers = [
+        { id: "mazen", name: "مازن", online: true },
+        { id: "youssef", name: "يوسف", online: true },
+        { id: "sara", name: "سارة", online: false },
+        { id: "omar", name: "عمر", online: false }
+      ];
+
+      let savedUserName = (readStorage("mazen_user_name") || "").trim();
+      let activeChatUserId = savedUserName ? "current_user" : "mazen";
+
+      function syncCurrentUserInList() {
+        if (!savedUserName) return;
+        const existing = chatUsers.find((u) => u.id === "current_user");
+        if (existing) {
+          existing.name = savedUserName;
+          existing.online = true;
+        } else {
+          chatUsers.unshift({
+            id: "current_user",
+            name: savedUserName,
+            online: true
+          });
+        }
+        activeChatUserId = "current_user";
+      }
+
+      syncCurrentUserInList();
+
+      // التثبيت وإدخال الاسم ثم الدخول المباشر
       let deferredPrompt = null;
 
       function isAppAlreadyInstalled() {
@@ -312,10 +350,25 @@
       }
 
       const installBtn = document.getElementById("installBtn");
+      const installStep = document.getElementById("installStep");
+      const nameStep = document.getElementById("nameStep");
+      const userNameInput = document.getElementById("userNameInput");
+      const saveNameBtn = document.getElementById("saveNameBtn");
       const onboardingGate = document.getElementById("onboardingGate");
       const mainApp = document.getElementById("mainApp");
 
+      function showNamePromptStep() {
+        mainApp?.classList.add("hidden");
+        onboardingGate?.classList.remove("hidden");
+        installStep?.classList.add("hidden");
+        nameStep?.classList.remove("hidden");
+        if (userNameInput && !userNameInput.value) {
+          userNameInput.focus();
+        }
+      }
+
       function enterMainAppDirectly() {
+        syncCurrentUserInList();
         onboardingGate?.classList.add("hidden");
         mainApp?.classList.remove("hidden");
         renderUsersPresence();
@@ -323,13 +376,28 @@
         updateBackupInfo();
       }
 
+      function onInstallCompleted() {
+        writeStorage("pwa_installed", "true");
+        if (savedUserName) {
+          enterMainAppDirectly();
+        } else {
+          showNamePromptStep();
+        }
+      }
+
       function syncInstallGate() {
         if (isAppAlreadyInstalled()) {
           writeStorage("pwa_installed", "true");
-          enterMainAppDirectly();
+          if (savedUserName) {
+            enterMainAppDirectly();
+          } else {
+            showNamePromptStep();
+          }
         } else {
           mainApp?.classList.add("hidden");
           onboardingGate?.classList.remove("hidden");
+          installStep?.classList.remove("hidden");
+          nameStep?.classList.add("hidden");
         }
       }
 
@@ -339,8 +407,7 @@
       });
 
       window.addEventListener("appinstalled", () => {
-        writeStorage("pwa_installed", "true");
-        enterMainAppDirectly();
+        onInstallCompleted();
       });
 
       installBtn?.addEventListener("click", async () => {
@@ -349,16 +416,30 @@
             deferredPrompt.prompt();
             const choice = await deferredPrompt.userChoice;
             if (choice && choice.outcome === "accepted") {
-              writeStorage("pwa_installed", "true");
               deferredPrompt = null;
-              enterMainAppDirectly();
+              onInstallCompleted();
               return;
             }
           } catch {}
           deferredPrompt = null;
         }
-        writeStorage("pwa_installed", "true");
+        onInstallCompleted();
+      });
+
+      function submitUserName() {
+        const cleanName = (userNameInput?.value || "").trim();
+        if (!cleanName) {
+          userNameInput?.focus();
+          return;
+        }
+        savedUserName = cleanName;
+        writeStorage("mazen_user_name", cleanName);
         enterMainAppDirectly();
+      }
+
+      saveNameBtn?.addEventListener("click", submitUserName);
+      userNameInput?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") submitUserName();
       });
 
       syncInstallGate();
@@ -449,16 +530,6 @@
 
       updateStudyUI();
 
-      // الدردشة: الاسم وحالة الاتصال فقط
-      const CHAT_KEY = "mazen_chat_gold_v1";
-      const chatUsers = [
-        { id: "mazen", name: "مازن", online: true },
-        { id: "youssef", name: "يوسف", online: true },
-        { id: "sara", name: "سارة", online: false },
-        { id: "omar", name: "عمر", online: false }
-      ];
-
-      let activeChatUserId = "mazen";
       const chatMessages = loadMessages();
 
       function loadMessages() {
@@ -510,7 +581,7 @@
 
         box.querySelectorAll(".friend-chip").forEach((el) => {
           el.addEventListener("click", () => {
-            activeChatUserId = el.getAttribute("data-uid") || "mazen";
+            activeChatUserId = el.getAttribute("data-uid") || activeChatUserId;
             chatUsers.forEach((u) => {
               if (u.id === activeChatUserId) u.online = true;
             });
@@ -683,4 +754,95 @@
       const tabChat = document.getElementById("tabChat");
       const tabAi = document.getElementById("tabAi");
       const tabSettings = document.getElementById("tabSettings");
-      const pageTitle = document.get
+      const pageTitle = document.getElementById("pageTitle");
+      const navStudy = document.getElementById("navStudy");
+      const navChat = document.getElementById("navChat");
+      const navAi = document.getElementById("navAi");
+
+      function showTab(tabName) {
+        tabStudy?.classList.add("hidden");
+        tabChat?.classList.add("hidden");
+        tabAi?.classList.add("hidden");
+        tabSettings?.classList.add("hidden");
+        navStudy?.classList.remove("active");
+        navChat?.classList.remove("active");
+        navAi?.classList.remove("active");
+
+        if (tabName === "study") {
+          tabStudy?.classList.remove("hidden");
+          navStudy?.classList.add("active");
+          if (pageTitle) pageTitle.textContent = "مازن للتربية والتعليم";
+        } else if (tabName === "chat") {
+          tabChat?.classList.remove("hidden");
+          navChat?.classList.add("active");
+          if (pageTitle) pageTitle.textContent = "الدردشة";
+          renderUsersPresence();
+          renderChat();
+        } else if (tabName === "ai") {
+          tabAi?.classList.remove("hidden");
+          navAi?.classList.add("active");
+          if (pageTitle) pageTitle.textContent = "الدرس AI";
+        } else if (tabName === "settings") {
+          tabSettings?.classList.remove("hidden");
+          if (pageTitle) pageTitle.textContent = "الإعدادات";
+          updateBackupInfo();
+        }
+      }
+
+      navStudy?.addEventListener("click", () => showTab("study"));
+      navChat?.addEventListener("click", () => showTab("chat"));
+      navAi?.addEventListener("click", () => showTab("ai"));
+      document.getElementById("openSettingsBtn")?.addEventListener("click", () => showTab("settings"));
+      document.getElementById("backFromSettingsBtn")?.addEventListener("click", () => showTab("study"));
+
+      function updateBackupInfo() {
+        const el = document.getElementById("backupInfo");
+        if (el) {
+          el.textContent = `الحالية: ${streak} | المحفوظة: ${backupStreak}`;
+        }
+      }
+
+      document.getElementById("recoverBtn")?.addEventListener("click", async () => {
+        const entered = document.getElementById("recoverPassInput")?.value || "";
+        const currentHash = await passwordHashPromise;
+        const enteredHash = await sha256(entered);
+        const msgEl = document.getElementById("settingsMsg");
+
+        if (enteredHash === currentHash) {
+          const target = backupStreak > 0 ? backupStreak : 1;
+          streak = target;
+          updateStudyUI();
+          if (msgEl) {
+            msgEl.style.color = "#f5d061";
+            msgEl.textContent = `تم الاسترجاع إلى ${target} أيام.`;
+          }
+        } else if (msgEl) {
+          msgEl.style.color = "#e06c6c";
+          msgEl.textContent = "كلمة المرور غير صحيحة.";
+        }
+      });
+
+      document.getElementById("changePassBtn")?.addEventListener("click", async () => {
+        const nextPass = (document.getElementById("newPassInput")?.value || "").trim();
+        const msgEl = document.getElementById("settingsMsg");
+        if (nextPass.length < 4) {
+          if (msgEl) {
+            msgEl.style.color = "#e06c6c";
+            msgEl.textContent = "4 أحرف أو أرقام على الأقل.";
+          }
+          return;
+        }
+        const nextHash = await sha256(nextPass);
+        passwordHashPromise = Promise.resolve(nextHash);
+        writeStorage("mazen_pass_hash", nextHash);
+        const inp = document.getElementById("newPassInput");
+        if (inp) inp.value = "";
+        if (msgEl) {
+          msgEl.style.color = "#f5d061";
+          msgEl.textContent = "تم التحديث.";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
