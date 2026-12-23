@@ -3,33 +3,44 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تحدي المذاكرة والسلسلة</title>
-  <meta name="theme-color" content="#3f51b5" />
+  <title>مازن للتربية والتعليم</title>
+  <meta name="theme-color" content="#1b5e20" />
   <link rel="manifest" href="./manifest.json" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body { margin: 0; background: #f4f6fb; color: #1a1d24; }
     .hidden { display: none !important; }
     header {
-      background: #3f51b5; color: #fff; padding: 14px 16px;
+      background: #1b5e20; color: #fff; padding: 14px 16px;
       display: flex; align-items: center; justify-content: space-between;
       position: sticky; top: 0; z-index: 10;
     }
-    header h1 { margin: 0; font-size: 18px; }
+    header h1 { margin: 0; font-size: 17px; }
     button {
       cursor: pointer; border: none; border-radius: 10px;
       padding: 10px 14px; font-size: 14px; font-weight: 600;
     }
-    .btn-primary { background: #3f51b5; color: #fff; }
-    .btn-outline { background: #fff; color: #3f51b5; border: 1px solid #3f51b5; }
+    .btn-primary { background: #1b5e20; color: #fff; }
+    .btn-outline { background: #fff; color: #1b5e20; border: 1px solid #1b5e20; }
     .btn-ghost { background: transparent; color: #555; }
-    .btn-icon { background: rgba(255,255,255,0.16); color: #fff; padding: 8px 10px; }
+    .btn-icon { background: rgba(255,255,255,0.18); color: #fff; padding: 8px 10px; }
     .container { max-width: 640px; margin: 0 auto; padding: 16px 16px 84px; }
     .card {
       background: #fff; border-radius: 14px; padding: 18px;
       box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px;
     }
     .center { text-align: center; }
+    .logo-wrap {
+      width: 96px; height: 96px; margin: 0 auto 12px;
+      border-radius: 16px; background: #f1f5f2; border: 1px solid #d4e0d6;
+      display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
+    .cook-banner {
+      background: #fff3e0; color: #b71c1c; border: 1px solid #ffcc80;
+      border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: 14px;
+      margin: 12px 0;
+    }
     .streak-num { font-size: 28px; font-weight: 800; color: #e65100; margin: 6px 0; }
     .timer-num { font-size: 40px; font-weight: 800; margin: 8px 0; letter-spacing: 2px; }
     .stack { display: flex; flex-direction: column; gap: 10px; }
@@ -43,7 +54,7 @@
     .no { color: #c62828; font-size: 12px; font-weight: 700; }
     .chat-box { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
     .msg { padding: 10px 12px; border-radius: 12px; max-width: 82%; }
-    .msg.me { background: #dde3ff; align-self: flex-start; }
+    .msg.me { background: #dcf2df; align-self: flex-start; }
     .msg.other { background: #eceff4; align-self: flex-end; }
     .msg-sender { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
     input, select, textarea {
@@ -58,14 +69,14 @@
     .preview-box img { width: 100%; height: 100%; object-fit: cover; }
     .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
     .seg-btn { background: #eef1f7; color: #222; }
-    .seg-btn.active { background: #3f51b5; color: #fff; }
+    .seg-btn.active { background: #1b5e20; color: #fff; }
     .bottom-nav {
       position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
       border-top: 1px solid #e2e6ef; display: grid; grid-template-columns: repeat(3, 1fr);
       z-index: 10;
     }
     .nav-btn { background: transparent; color: #555; border-radius: 0; padding: 12px 6px; }
-    .nav-btn.active { color: #3f51b5; border-top: 3px solid #3f51b5; }
+    .nav-btn.active { color: #1b5e20; border-top: 3px solid #1b5e20; }
     .gate-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
     .status-badge { font-size: 13px; padding: 8px 10px; border-radius: 8px; background: #f1f4fa; }
     .note { font-size: 12px; color: #5c6575; line-height: 1.6; }
@@ -75,38 +86,47 @@
 
   <div id="onboardingGate" class="gate-screen">
     <div class="card" style="max-width: 440px; width: 100%;">
-      <h2 class="center" style="margin-top: 0;">تحدي المذاكرة والسلسلة</h2>
+      <div class="logo-wrap">
+        <img id="moeLogoImg" src="./moe-logo.png" alt="شعار وزارة التربية والتعليم" />
+      </div>
+      <h2 class="center" style="margin: 0;">مازن للتربية والتعليم</h2>
+      <div class="cook-banner center">الشغل في النار قرب ينجض 🔥</div>
       <p class="note center">
-        لبدء استخدام التطبيق، ثبّت التطبيق على الشاشة الرئيسية وفعّل الإشعارات لتصلك تنبيهات المذاكرة والسلسلة.
+        أول خطوة عند فتح الرابط هي تثبيت التطبيق على الشاشة الرئيسية قبل الدخول إلى باقي الأقسام.
       </p>
 
       <div class="stack" style="margin: 16px 0;">
-        <button id="installBtn" class="btn-primary">1. تثبيت التطبيق على الشاشة الرئيسية</button>
+        <button id="installBtn" class="btn-primary">1. تثبيت التطبيق الآن (مطلوب أولاً)</button>
         <div id="installStatus" class="status-badge">حالة التثبيت: بانتظار التثبيت</div>
 
-        <button id="notifBtn" class="btn-outline">2. تفعيل الإشعارات</button>
+        <button id="notifBtn" class="btn-outline">2. تفعيل الإشعارات (اختياري)</button>
         <div id="notifStatus" class="status-badge">حالة الإشعارات: غير مفعّلة</div>
       </div>
 
       <button id="enterAppBtn" class="btn-primary" style="width: 100%;" disabled>
         الدخول إلى التطبيق
       </button>
-      <p id="iosHint" class="note" style="margin-top: 10px;">
-        على أندرويد/الكمبيوتر اضغط "تثبيت التطبيق". وعلى آيفون (Safari) افتح قائمة المشاركة ثم اختر "إضافة إلى الشاشة الرئيسية"، وبعدها اضغط تأكيد التثبيت بالأسفل.
+      <p class="note" style="margin-top: 10px;">
+        على أندرويد/الكمبيوتر اضغط "تثبيت التطبيق الآن". وعلى آيفون (Safari) افتح المشاركة ثم "إضافة إلى الشاشة الرئيسية"، ثم اضغط تأكيد التثبيت بالأسفل.
       </p>
       <button id="confirmManualInstallBtn" class="btn-ghost" style="width: 100%; font-size: 12px;">
-        لقد أضفته إلى الشاشة الرئيسية يدوياً
+        لقد ثبّت التطبيق يدوياً
       </button>
     </div>
   </div>
 
   <div id="mainApp" class="hidden">
     <header>
-      <h1 id="pageTitle">مذاكرتي وسلسلتي</h1>
+      <div class="row" style="gap: 10px;">
+        <img src="./moe-logo.png" alt="شعار وزارة التربية والتعليم" style="width: 30px; height: 30px; border-radius: 6px; object-fit: contain; background: #fff; padding: 2px;" />
+        <h1 id="pageTitle">مازن للتربية والتعليم</h1>
+      </div>
       <button id="openSettingsBtn" class="btn-icon">الإعدادات</button>
     </header>
 
     <div class="container">
+      <div class="cook-banner center">الشغل في النار قرب ينجض 🔥</div>
+
       <section id="tabStudy">
         <div class="card center">
           <div style="font-size: 36px;">🔥</div>
@@ -232,9 +252,9 @@
         : "حالة التثبيت: مطلوب التثبيت أولاً";
       notifStatus.textContent = notifGranted
         ? "حالة الإشعارات: مفعّلة ✓"
-        : "حالة الإشعارات: مطلوب التفعيل أولاً";
+        : "حالة الإشعارات: غير مفعّلة (اختياري)";
 
-      enterAppBtn.disabled = !(isInstalled && notifGranted);
+      enterAppBtn.disabled = !isInstalled;
     }
 
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -258,7 +278,7 @@
         }
         deferredPrompt = null;
       } else {
-        alert("إذا لم تظهر نافذة التثبيت تلقائياً، افتح قائمة المتصفح واختر (إضافة إلى الشاشة الرئيسية) ثم اضغط تأكيد الإضافة بالأسفل.");
+        alert("إذا لم تظهر نافذة التثبيت تلقائياً، افتح قائمة المتصفح واختر (إضافة إلى الشاشة الرئيسية) ثم اضغط (لقد ثبّت التطبيق يدوياً).");
       }
       refreshGateUI();
     });
@@ -278,12 +298,12 @@
       notifGranted = perm === "granted";
       refreshGateUI();
       if (notifGranted) {
-        sendLocalNotification("تم تفعيل الإشعارات", "أهلاً بك في تحدي المذاكرة!");
+        sendLocalNotification("مازن للتربية والتعليم", "تم تفعيل الإشعارات بنجاح.");
       }
     });
 
     enterAppBtn.addEventListener("click", () => {
-      if (!isInstalled || !notifGranted) return;
+      if (!isInstalled) return;
       onboardingGate.classList.add("hidden");
       mainApp.classList.remove("hidden");
       renderFriends();
@@ -504,7 +524,7 @@
       if (tabName === "study") {
         tabStudy.classList.remove("hidden");
         navStudy.classList.add("active");
-        pageTitle.textContent = "مذاكرتي وسلسلتي";
+        pageTitle.textContent = "مازن للتربية والتعليم";
       } else if (tabName === "chat") {
         tabChat.classList.remove("hidden");
         navChat.classList.add("active");

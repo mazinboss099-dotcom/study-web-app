@@ -1,14 +1,14 @@
 {
-  "name": "تحدي المذاكرة والسلسلة",
-  "short_name": "مذاكرتي",
+  "name": "مازن للتربية والتعليم",
+  "short_name": "مازن للتعليم",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#3f51b5",
+  "theme_color": "#1b5e20",
   "orientation": "portrait",
   "icons": [
     {
-      "src": "https://cdn-icons-png.flaticon.com/512/3135/3135715.png",
+      "src": "./moe-logo.png",
       "sizes": "512x512",
       "type": "image/png"
     }
