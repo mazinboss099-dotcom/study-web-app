@@ -51,18 +51,6 @@
       font-weight: 800;
       cursor: pointer;
     }
-    .btn-gold-outline {
-      width: 100%;
-      margin-top: 12px;
-      padding: 12px 16px;
-      border-radius: 12px;
-      background: transparent;
-      border: 1px solid #d4af37;
-      color: #f5d061;
-      font-size: 14px;
-      font-weight: 700;
-      cursor: pointer;
-    }
 
     /* التطبيق بعد الدخول: أسود وذهبي */
     header {
@@ -162,12 +150,11 @@
 </head>
 <body>
 
-  <!-- شاشة البداية: الاسم وتحته زر تنزيل التطبيق فقط -->
-  <div id="onboardingGate" class="gate-screen">
+  <!-- شاشة البداية: تظهر فقط لمن لم يثبّت التطبيق بعد -->
+  <div id="onboardingGate" class="gate-screen hidden">
     <div class="gate-box">
       <h1 class="gate-title">مازن للتربية والتعليم</h1>
       <button id="installBtn" class="btn-gold" type="button">تنزيل التطبيق</button>
-      <button id="enterAppBtn" class="btn-gold-outline hidden" type="button">الدخول إلى التطبيق</button>
     </div>
   </div>
 
@@ -309,32 +296,40 @@
         return "fallback:" + normalized;
       }
 
-      // شاشة البداية وتنزيل التطبيق
+      // الدخول التلقائي بدون إظهار شاشة التثبيت لمن ثبّت التطبيق
       let deferredPrompt = null;
-      let appDownloaded = false;
 
-      try {
-        appDownloaded =
-          readStorage("pwa_installed") === "true" ||
-          Boolean(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-      } catch {
-        appDownloaded = false;
+      function isAppAlreadyInstalled() {
+        try {
+          const standaloneDisplay =
+            Boolean(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+            Boolean(navigator.standalone);
+          const storedFlag = readStorage("pwa_installed") === "true";
+          return standaloneDisplay || storedFlag;
+        } catch {
+          return false;
+        }
       }
 
       const installBtn = document.getElementById("installBtn");
-      const enterAppBtn = document.getElementById("enterAppBtn");
       const onboardingGate = document.getElementById("onboardingGate");
       const mainApp = document.getElementById("mainApp");
 
-      function updateGateView() {
-        try {
-          if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
-            appDownloaded = true;
-            writeStorage("pwa_installed", "true");
-          }
-        } catch {}
-        if (enterAppBtn) {
-          enterAppBtn.classList.toggle("hidden", !appDownloaded);
+      function enterMainAppDirectly() {
+        onboardingGate?.classList.add("hidden");
+        mainApp?.classList.remove("hidden");
+        renderUsersPresence();
+        renderChat();
+        updateBackupInfo();
+      }
+
+      function syncInstallGate() {
+        if (isAppAlreadyInstalled()) {
+          writeStorage("pwa_installed", "true");
+          enterMainAppDirectly();
+        } else {
+          mainApp?.classList.add("hidden");
+          onboardingGate?.classList.remove("hidden");
         }
       }
 
@@ -344,9 +339,8 @@
       });
 
       window.addEventListener("appinstalled", () => {
-        appDownloaded = true;
         writeStorage("pwa_installed", "true");
-        updateGateView();
+        enterMainAppDirectly();
       });
 
       installBtn?.addEventListener("click", async () => {
@@ -355,27 +349,19 @@
             deferredPrompt.prompt();
             const choice = await deferredPrompt.userChoice;
             if (choice && choice.outcome === "accepted") {
-              appDownloaded = true;
               writeStorage("pwa_installed", "true");
+              deferredPrompt = null;
+              enterMainAppDirectly();
+              return;
             }
           } catch {}
           deferredPrompt = null;
-        } else {
-          appDownloaded = true;
-          writeStorage("pwa_installed", "true");
         }
-        updateGateView();
+        writeStorage("pwa_installed", "true");
+        enterMainAppDirectly();
       });
 
-      enterAppBtn?.addEventListener("click", () => {
-        onboardingGate?.classList.add("hidden");
-        mainApp?.classList.remove("hidden");
-        renderUsersPresence();
-        renderChat();
-        updateBackupInfo();
-      });
-
-      updateGateView();
+      syncInstallGate();
 
       // المذاكرة والسلسلة
       const savedStreak = Number(readStorage("mazen_streak", "5"));
@@ -594,4 +580,107 @@
       let selectedAiMode = "explain";
 
       document.getElementById("cameraBtn")?.addEventListener("click", () => cameraInput?.click());
-      document.getElementById("galleryBtn
+      document.getElementById("galleryBtn")?.addEventListener("click", () => galleryInput?.click());
+
+      function handleLessonFile(file) {
+        if (!file) return;
+        if (previewObjectUrl) {
+          try { URL.revokeObjectURL(previewObjectUrl); } catch {}
+        }
+        selectedLessonFile = file;
+        try {
+          previewObjectUrl = URL.createObjectURL(file);
+          if (imagePreview) {
+            imagePreview.innerHTML = `<img src="${previewObjectUrl}" alt="صورة الدرس" />`;
+          }
+        } catch {}
+        aiResultCard?.classList.add("hidden");
+      }
+
+      cameraInput?.addEventListener("change", (e) => handleLessonFile(e.target.files && e.target.files[0]));
+      galleryInput?.addEventListener("change", (e) => handleLessonFile(e.target.files && e.target.files[0]));
+
+      modeExplainBtn?.addEventListener("click", () => {
+        selectedAiMode = "explain";
+        modeExplainBtn.classList.add("active");
+        modeQuizBtn?.classList.remove("active");
+      });
+
+      modeQuizBtn?.addEventListener("click", () => {
+        selectedAiMode = "quiz";
+        modeQuizBtn.classList.add("active");
+        modeExplainBtn?.classList.remove("active");
+      });
+
+      function buildLessonOutput(extractedText, level, mode) {
+        const clean = String(extractedText || "").replace(/\s+/g, " ").trim();
+        const snippet = clean.slice(0, 180);
+
+        if (mode === "explain") {
+          if (snippet.length >= 8) {
+            return (
+              `شرح (${level}):\n` +
+              `"${snippet}"\n\n` +
+              `• الفكرة الرئيسية: يوضّح هذا الجزء المفهوم الأساسي للدرس.\n` +
+              `• طريقة المذاكرة: اقرأ النقطة الأساسية ثم طبّق مثالاً واحداً.`
+            );
+          }
+          return (
+            `شرح (${level}):\n` +
+            `لم يظهر نص واضح من الصورة.\n` +
+            `• جرّب إضاءة أوضح وتصويراً مباشراً للصفحة.`
+          );
+        }
+
+        if (snippet.length >= 8) {
+          return (
+            `اختبار (${level}):\n` +
+            `1. لخّص الفكرة الأساسية للجزء: "${snippet.slice(0, 80)}"\n` +
+            `2. أعطِ مثالاً عملياً على هذه الفكرة.\n` +
+            `3. ما السؤال المتوقع في الامتحان على هذا الجزء؟`
+          );
+        }
+        return (
+          `اختبار (${level}):\n` +
+          `1. اكتب ملخصاً قصيراً لأهم فكرة في الصفحة.\n` +
+          `2. اذكر نقطة تحتاج مراجعة.\n` +
+          `3. حل سؤالاً واحداً من الدرس.`
+        );
+      }
+
+      runAiBtn?.addEventListener("click", async () => {
+        if (!selectedLessonFile) {
+          aiResultCard?.classList.remove("hidden");
+          if (aiResultText) aiResultText.textContent = "اختر صورة الدرس أولاً.";
+          return;
+        }
+
+        const level = document.getElementById("studentLevel")?.value || "متوسط";
+        if (runAiBtn) runAiBtn.disabled = true;
+        aiResultCard?.classList.remove("hidden");
+        if (aiResultText) aiResultText.textContent = "جاري المعالجة...";
+
+        try {
+          let recognizedText = "";
+          if (window.Tesseract && typeof window.Tesseract.recognize === "function") {
+            const result = await window.Tesseract.recognize(selectedLessonFile, "ara+eng");
+            recognizedText = (result && result.data && result.data.text) ? result.data.text : "";
+          }
+          if (aiResultText) {
+            aiResultText.textContent = buildLessonOutput(recognizedText, level, selectedAiMode);
+          }
+        } catch {
+          if (aiResultText) {
+            aiResultText.textContent = buildLessonOutput("", level, selectedAiMode);
+          }
+        } finally {
+          if (runAiBtn) runAiBtn.disabled = false;
+        }
+      });
+
+      // التنقل والإعدادات
+      const tabStudy = document.getElementById("tabStudy");
+      const tabChat = document.getElementById("tabChat");
+      const tabAi = document.getElementById("tabAi");
+      const tabSettings = document.getElementById("tabSettings");
+      const pageTitle = document.get
