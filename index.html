@@ -4,128 +4,183 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>مازن للتربية والتعليم</title>
-  <meta name="theme-color" content="#1b5e20" />
+  <meta name="theme-color" content="#0b0b0c" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="apple-touch-icon" href="./moe-logo.png" />
   <style>
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: #f4f6fb; color: #1a1d24; }
+    body { margin: 0; background: #0b0b0c; color: #f5d061; min-height: 100vh; }
     .hidden { display: none !important; }
+
+    /* شاشة البداية: أسود وذهبي فقط */
+    .gate-screen {
+      min-height: 100vh;
+      width: 100%;
+      background: radial-gradient(circle at top, #1f1907 0%, #0b0b0c 72%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+    .gate-box {
+      width: 100%;
+      max-width: 420px;
+      background: #141417;
+      border: 1px solid #d4af37;
+      border-radius: 20px;
+      padding: 32px 22px;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.7);
+    }
+    .gate-title {
+      margin: 0;
+      font-size: 26px;
+      font-weight: 800;
+      color: #f5d061;
+      line-height: 1.4;
+    }
+    .btn-gold {
+      width: 100%;
+      margin-top: 22px;
+      padding: 14px 18px;
+      border: none;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #d4af37, #f5d061);
+      color: #0b0b0c;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-gold-outline {
+      width: 100%;
+      margin-top: 12px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid #d4af37;
+      color: #f5d061;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* التطبيق بعد الدخول: أسود وذهبي */
     header {
-      background: #1b5e20; color: #fff; padding: 14px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-      position: sticky; top: 0; z-index: 10;
+      background: #121214;
+      color: #f5d061;
+      border-bottom: 1px solid rgba(212, 175, 55, 0.35);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-    header h1 { margin: 0; font-size: 17px; }
+    header h1 { margin: 0; font-size: 17px; color: #f5d061; }
     button {
-      cursor: pointer; border: none; border-radius: 10px;
-      padding: 10px 14px; font-size: 14px; font-weight: 600;
+      cursor: pointer;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
     }
-    button:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: #1b5e20; color: #fff; }
-    .btn-outline { background: #fff; color: #1b5e20; border: 1px solid #1b5e20; }
-    .btn-ghost { background: transparent; color: #555; }
-    .btn-icon { background: rgba(255,255,255,0.18); color: #fff; padding: 8px 10px; }
+    .btn-primary { background: #d4af37; color: #0b0b0c; }
+    .btn-outline { background: transparent; color: #f5d061; border: 1px solid #d4af37; }
+    .btn-ghost { background: transparent; color: #c7b476; }
+    .btn-icon { background: rgba(212, 175, 55, 0.16); color: #f5d061; padding: 8px 10px; }
     .container { max-width: 640px; margin: 0 auto; padding: 16px 16px 84px; }
     .card {
-      background: #fff; border-radius: 14px; padding: 18px;
-      box-shadow: 0 2px 8px rgba(0,0,0,0.06); margin-bottom: 14px;
+      background: #141417;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 14px;
+      padding: 18px;
+      margin-bottom: 14px;
     }
     .center { text-align: center; }
-    .logo-wrap {
-      width: 96px; height: 96px; margin: 0 auto 12px;
-      border-radius: 16px; background: #f1f5f2; border: 1px solid #d4e0d6;
-      display: flex; align-items: center; justify-content: center; overflow: hidden;
-    }
-    .logo-wrap img { width: 100%; height: 100%; object-fit: contain; }
-    .cook-banner {
-      background: #fff3e0; color: #b71c1c; border: 1px solid #ffcc80;
-      border-radius: 10px; padding: 10px 12px; font-weight: 700; font-size: 14px;
-      margin: 12px 0;
-    }
-    .streak-num { font-size: 28px; font-weight: 800; color: #e65100; margin: 6px 0; }
-    .timer-num { font-size: 40px; font-weight: 800; margin: 8px 0; letter-spacing: 2px; }
+    .streak-num { font-size: 28px; font-weight: 800; color: #f5d061; margin: 6px 0; }
+    .timer-num { font-size: 40px; font-weight: 800; color: #fff3c4; margin: 8px 0; letter-spacing: 2px; }
     .stack { display: flex; flex-direction: column; gap: 10px; }
     .row { display: flex; gap: 8px; align-items: center; }
     .friends-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 12px; }
     .friend-chip {
-      background: #fff; border-radius: 12px; padding: 10px 12px; min-width: 115px;
-      box-shadow: 0 1px 4px rgba(0,0,0,0.06); text-align: center; flex-shrink: 0;
+      background: #1b1b20;
+      border: 1px solid rgba(212, 175, 55, 0.3);
+      border-radius: 12px;
+      padding: 10px 12px;
+      min-width: 115px;
+      text-align: center;
+      flex-shrink: 0;
     }
-    .ok { color: #2e7d32; font-size: 12px; font-weight: 700; }
-    .no { color: #c62828; font-size: 12px; font-weight: 700; }
+    .ok { color: #f5d061; font-size: 12px; font-weight: 700; }
+    .no { color: #a89968; font-size: 12px; font-weight: 700; }
     .chat-box { max-height: 320px; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
     .msg { padding: 10px 12px; border-radius: 12px; max-width: 82%; word-break: break-word; }
-    .msg.me { background: #dcf2df; align-self: flex-start; }
-    .msg.other { background: #eceff4; align-self: flex-end; }
-    .msg-sender { font-size: 11px; font-weight: 700; margin-bottom: 3px; }
+    .msg.me { background: #2a220b; color: #f5d061; border: 1px solid rgba(212, 175, 55, 0.45); align-self: flex-start; }
+    .msg.other { background: #1c1c21; color: #ece4c8; border: 1px solid rgba(212, 175, 55, 0.2); align-self: flex-end; }
+    .msg-sender { font-size: 11px; font-weight: 700; color: #d4af37; margin-bottom: 3px; }
     input, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
-      border: 1px solid #cfd5e1; font-size: 14px; background: #fff;
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid rgba(212, 175, 55, 0.35);
+      font-size: 14px;
+      background: #0b0b0c;
+      color: #f5d061;
     }
     .preview-box {
-      height: 180px; border: 1px dashed #9aa5b4; border-radius: 12px;
-      display: flex; align-items: center; justify-content: center;
-      overflow: hidden; background: #fafbfd; margin: 10px 0;
+      height: 180px;
+      border: 1px dashed rgba(212, 175, 55, 0.45);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      background: #0b0b0c;
+      margin: 10px 0;
     }
     .preview-box img { width: 100%; height: 100%; object-fit: cover; }
     .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 10px 0; }
-    .seg-btn { background: #eef1f7; color: #222; }
-    .seg-btn.active { background: #1b5e20; color: #fff; }
+    .seg-btn { background: #1b1b20; color: #d4af37; border: 1px solid rgba(212, 175, 55, 0.25); }
+    .seg-btn.active { background: #d4af37; color: #0b0b0c; }
     .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
-      border-top: 1px solid #e2e6ef; display: grid; grid-template-columns: repeat(3, 1fr);
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #121214;
+      border-top: 1px solid rgba(212, 175, 55, 0.35);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
       z-index: 10;
     }
-    .nav-btn { background: transparent; color: #555; border-radius: 0; padding: 12px 6px; }
-    .nav-btn.active { color: #1b5e20; border-top: 3px solid #1b5e20; }
-    .gate-screen { min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 20px; }
-    .status-badge { font-size: 13px; padding: 8px 10px; border-radius: 8px; background: #f1f4fa; }
-    .note { font-size: 12px; color: #5c6575; line-height: 1.6; }
+    .nav-btn { background: transparent; color: #b8a466; border-radius: 0; padding: 12px 6px; }
+    .nav-btn.active { color: #f5d061; border-top: 3px solid #d4af37; }
+    .note { font-size: 12px; color: #c7b476; line-height: 1.6; }
   </style>
 </head>
 <body>
 
+  <!-- شاشة البداية: الاسم وتحته زر تنزيل التطبيق فقط -->
   <div id="onboardingGate" class="gate-screen">
-    <div class="card" style="max-width: 440px; width: 100%;">
-      <div class="logo-wrap">
-        <img id="moeLogoImg" src="./moe-logo.png" alt="شعار وزارة التربية والتعليم" />
-      </div>
-      <h2 class="center" style="margin: 0;">مازن للتربية والتعليم</h2>
-      <div class="cook-banner center">الشغل في النار قرب ينجض 🔥</div>
-
-      <div class="stack" style="margin: 16px 0;">
-        <button id="installBtn" class="btn-primary" type="button">1. تثبيت التطبيق الآن</button>
-        <div id="installStatus" class="status-badge">حالة التثبيت: بانتظار التثبيت</div>
-
-        <button id="notifBtn" class="btn-outline" type="button">2. تفعيل الإشعارات</button>
-        <div id="notifStatus" class="status-badge">حالة الإشعارات: غير مفعّلة</div>
-      </div>
-
-      <button id="enterAppBtn" class="btn-primary" style="width: 100%;" type="button" disabled>
-        الدخول إلى التطبيق
-      </button>
-      <button id="confirmManualInstallBtn" class="btn-ghost" style="width: 100%; font-size: 12px; margin-top: 8px;" type="button">
-        لقد ثبّت التطبيق يدوياً
-      </button>
+    <div class="gate-box">
+      <h1 class="gate-title">مازن للتربية والتعليم</h1>
+      <button id="installBtn" class="btn-gold" type="button">تنزيل التطبيق</button>
+      <button id="enterAppBtn" class="btn-gold-outline hidden" type="button">الدخول إلى التطبيق</button>
     </div>
   </div>
 
+  <!-- التطبيق الرئيسي -->
   <div id="mainApp" class="hidden">
     <header>
-      <div class="row" style="gap: 10px;">
-        <img src="./moe-logo.png" alt="شعار وزارة التربية والتعليم" style="width: 30px; height: 30px; border-radius: 6px; object-fit: contain; background: #fff; padding: 2px;" />
-        <h1 id="pageTitle">مازن للتربية والتعليم</h1>
-      </div>
+      <h1 id="pageTitle">مازن للتربية والتعليم</h1>
       <button id="openSettingsBtn" class="btn-icon" type="button">الإعدادات</button>
     </header>
 
     <div class="container">
-      <div class="cook-banner center">الشغل في النار قرب ينجض 🔥</div>
-
       <section id="tabStudy">
         <div class="card center">
-          <div style="font-size: 36px;">🔥</div>
           <div id="streakText" class="streak-num">5 أيام متتالية</div>
           <div id="timerText" class="timer-num">25:00</div>
           <div id="studyStatusText" class="note">مؤقت الدرس</div>
@@ -141,7 +196,6 @@
         <div class="card">
           <div id="usersPresenceList" class="friends-bar" style="margin-bottom: 0;"></div>
         </div>
-
         <div class="card">
           <div id="chatMessages" class="chat-box"></div>
           <div class="row">
@@ -177,22 +231,22 @@
 
           <button id="runAiBtn" class="btn-primary" style="width: 100%;" type="button">تنفيذ</button>
 
-          <div id="aiResultCard" class="card hidden" style="margin-top: 14px; background: #f8f9fd;">
-            <div id="aiResultText" style="white-space: pre-line; font-size: 14px; line-height: 1.7;"></div>
+          <div id="aiResultCard" class="card hidden" style="margin-top: 14px; background: #0b0b0c;">
+            <div id="aiResultText" class="note" style="white-space: pre-line; font-size: 14px;"></div>
           </div>
         </div>
       </section>
 
       <section id="tabSettings" class="hidden">
         <div class="card">
-          <h3 style="margin-top: 0;">استرجاع السلسلة</h3>
+          <h3 style="margin-top: 0; color: #f5d061;">استرجاع السلسلة</h3>
           <p id="backupInfo" class="note"></p>
           <div class="stack">
             <input id="recoverPassInput" type="password" placeholder="كلمة المرور (الافتراضية: 1234)" />
             <button id="recoverBtn" class="btn-primary" type="button">استرجاع</button>
           </div>
 
-          <hr style="margin: 18px 0; border: none; border-top: 1px solid #e5e8ef;" />
+          <hr style="margin: 18px 0; border: none; border-top: 1px solid rgba(212, 175, 55, 0.25);" />
 
           <div class="stack">
             <input id="newPassInput" type="password" placeholder="كلمة مرور جديدة" />
@@ -214,323 +268,330 @@
 
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script>
-    function readStorage(key, fallback = null) {
-      try {
-        const val = localStorage.getItem(key);
-        return val === null ? fallback : val;
-      } catch {
-        return fallback;
-      }
-    }
+    (function () {
+      const memoryFallback = new Map();
 
-    function writeStorage(key, val) {
-      try {
-        localStorage.setItem(key, val);
-      } catch {}
-    }
-
-    if ("serviceWorker" in navigator) {
-      window.addEventListener("load", () => {
-        navigator.serviceWorker.register("./sw.js").catch(() => {});
-      });
-    }
-
-    async function sha256(str) {
-      const normalized = String(str ?? "").trim();
-      if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+      function readStorage(key, fallback = null) {
         try {
-          const buf = new TextEncoder().encode(normalized);
-          const hashBuf = await window.crypto.subtle.digest("SHA-256", buf);
-          return Array.from(new Uint8Array(hashBuf))
-            .map((b) => b.toString(16).padStart(2, "0"))
-            .join("");
+          const val = window.localStorage.getItem(key);
+          return val === null ? fallback : val;
+        } catch {
+          return memoryFallback.has(key) ? memoryFallback.get(key) : fallback;
+        }
+      }
+
+      function writeStorage(key, val) {
+        memoryFallback.set(key, String(val));
+        try {
+          window.localStorage.setItem(key, String(val));
         } catch {}
       }
-      return "fallback:" + normalized;
-    }
 
-    // التثبيت والإشعارات
-    let deferredPrompt = null;
-    let isInstalled = readStorage("pwa_installed") === "true" ||
-      (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
-    let notifGranted = ("Notification" in window) && Notification.permission === "granted";
-
-    const installBtn = document.getElementById("installBtn");
-    const installStatus = document.getElementById("installStatus");
-    const notifBtn = document.getElementById("notifBtn");
-    const notifStatus = document.getElementById("notifStatus");
-    const enterAppBtn = document.getElementById("enterAppBtn");
-    const confirmManualInstallBtn = document.getElementById("confirmManualInstallBtn");
-    const onboardingGate = document.getElementById("onboardingGate");
-    const mainApp = document.getElementById("mainApp");
-
-    function refreshGateUI() {
-      if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
-        isInstalled = true;
-        writeStorage("pwa_installed", "true");
+      if ("serviceWorker" in navigator) {
+        window.addEventListener("load", () => {
+          try {
+            navigator.serviceWorker.register("./sw.js").catch(() => {});
+          } catch {}
+        });
       }
-      notifGranted = ("Notification" in window) && Notification.permission === "granted";
 
-      installStatus.textContent = isInstalled
-        ? "حالة التثبيت: تم التثبيت ✓"
-        : "حالة التثبيت: بانتظار التثبيت";
-      notifStatus.textContent = notifGranted
-        ? "حالة الإشعارات: مفعّلة ✓"
-        : "حالة الإشعارات: غير مفعّلة";
+      async function sha256(str) {
+        const normalized = String(str ?? "").trim();
+        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
+          try {
+            const buf = new TextEncoder().encode(normalized);
+            const hashBuf = await window.crypto.subtle.digest("SHA-256", buf);
+            return Array.from(new Uint8Array(hashBuf))
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("");
+          } catch {}
+        }
+        return "fallback:" + normalized;
+      }
 
-      enterAppBtn.disabled = !isInstalled;
-    }
+      // شاشة البداية وتنزيل التطبيق
+      let deferredPrompt = null;
+      let appDownloaded = false;
 
-    window.addEventListener("beforeinstallprompt", (e) => {
-      e.preventDefault();
-      deferredPrompt = e;
-    });
+      try {
+        appDownloaded =
+          readStorage("pwa_installed") === "true" ||
+          Boolean(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches);
+      } catch {
+        appDownloaded = false;
+      }
 
-    window.addEventListener("appinstalled", () => {
-      isInstalled = true;
-      writeStorage("pwa_installed", "true");
-      refreshGateUI();
-    });
+      const installBtn = document.getElementById("installBtn");
+      const enterAppBtn = document.getElementById("enterAppBtn");
+      const onboardingGate = document.getElementById("onboardingGate");
+      const mainApp = document.getElementById("mainApp");
 
-    installBtn.addEventListener("click", async () => {
-      if (deferredPrompt) {
-        deferredPrompt.prompt();
+      function updateGateView() {
         try {
-          const choice = await deferredPrompt.userChoice;
-          if (choice && choice.outcome === "accepted") {
-            isInstalled = true;
+          if (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) {
+            appDownloaded = true;
             writeStorage("pwa_installed", "true");
           }
         } catch {}
-        deferredPrompt = null;
-      } else {
-        alert("من قائمة المتصفح اختر (إضافة إلى الشاشة الرئيسية) ثم اضغط (لقد ثبّت التطبيق يدوياً).");
+        if (enterAppBtn) {
+          enterAppBtn.classList.toggle("hidden", !appDownloaded);
+        }
       }
-      refreshGateUI();
-    });
 
-    confirmManualInstallBtn.addEventListener("click", () => {
-      isInstalled = true;
-      writeStorage("pwa_installed", "true");
-      refreshGateUI();
-    });
+      window.addEventListener("beforeinstallprompt", (e) => {
+        e.preventDefault();
+        deferredPrompt = e;
+      });
 
-    notifBtn.addEventListener("click", async () => {
-      if (!("Notification" in window)) return;
-      try {
-        const perm = await Notification.requestPermission();
-        notifGranted = perm === "granted";
-        refreshGateUI();
-      } catch {}
-    });
+      window.addEventListener("appinstalled", () => {
+        appDownloaded = true;
+        writeStorage("pwa_installed", "true");
+        updateGateView();
+      });
 
-    enterAppBtn.addEventListener("click", () => {
-      if (!isInstalled) return;
-      onboardingGate.classList.add("hidden");
-      mainApp.classList.remove("hidden");
-      renderUsersPresence();
-      renderChat();
-      updateBackupInfo();
-    });
+      installBtn?.addEventListener("click", async () => {
+        if (deferredPrompt) {
+          try {
+            deferredPrompt.prompt();
+            const choice = await deferredPrompt.userChoice;
+            if (choice && choice.outcome === "accepted") {
+              appDownloaded = true;
+              writeStorage("pwa_installed", "true");
+            }
+          } catch {}
+          deferredPrompt = null;
+        } else {
+          appDownloaded = true;
+          writeStorage("pwa_installed", "true");
+        }
+        updateGateView();
+      });
 
-    refreshGateUI();
+      enterAppBtn?.addEventListener("click", () => {
+        onboardingGate?.classList.add("hidden");
+        mainApp?.classList.remove("hidden");
+        renderUsersPresence();
+        renderChat();
+        updateBackupInfo();
+      });
 
-    // المذاكرة والسلسلة
-    const savedStreak = Number(readStorage("mazen_streak", "5"));
-    const savedBackup = Number(readStorage("mazen_backup_streak", "5"));
-    let streak = Number.isFinite(savedStreak) && savedStreak >= 0 ? savedStreak : 5;
-    let backupStreak = Number.isFinite(savedBackup) && savedBackup > 0 ? savedBackup : (streak > 0 ? streak : 5);
-    const savedHash = readStorage("mazen_pass_hash");
-    let passwordHashPromise = savedHash ? Promise.resolve(savedHash) : sha256("1234");
-    let remainingSeconds = 25 * 60;
-    let timerInterval = null;
-    let isRunning = false;
-    let completedToday = false;
+      updateGateView();
 
-    const streakText = document.getElementById("streakText");
-    const timerText = document.getElementById("timerText");
-    const studyStatusText = document.getElementById("studyStatusText");
-    const toggleTimerBtn = document.getElementById("toggleTimerBtn");
+      // المذاكرة والسلسلة
+      const savedStreak = Number(readStorage("mazen_streak", "5"));
+      const savedBackup = Number(readStorage("mazen_backup_streak", "5"));
+      let streak = Number.isFinite(savedStreak) && savedStreak >= 0 ? savedStreak : 5;
+      let backupStreak = Number.isFinite(savedBackup) && savedBackup > 0 ? savedBackup : (streak > 0 ? streak : 5);
+      const savedHash = readStorage("mazen_pass_hash");
+      let passwordHashPromise = savedHash ? Promise.resolve(savedHash) : sha256("1234");
+      let remainingSeconds = 25 * 60;
+      let timerInterval = null;
+      let isRunning = false;
+      let completedToday = false;
 
-    function persistStudyState() {
-      writeStorage("mazen_streak", String(streak));
-      writeStorage("mazen_backup_streak", String(backupStreak));
-    }
+      const streakText = document.getElementById("streakText");
+      const timerText = document.getElementById("timerText");
+      const studyStatusText = document.getElementById("studyStatusText");
+      const toggleTimerBtn = document.getElementById("toggleTimerBtn");
 
-    function formatTime(sec) {
-      const safeSec = Math.max(0, Math.floor(sec));
-      const m = String(Math.floor(safeSec / 60)).padStart(2, "0");
-      const s = String(safeSec % 60).padStart(2, "0");
-      return `${m}:${s}`;
-    }
-
-    function updateStudyUI() {
-      streakText.textContent = `${streak} أيام متتالية`;
-      timerText.textContent = formatTime(remainingSeconds);
-      toggleTimerBtn.textContent = isRunning ? "إيقاف المؤقت" : "بدء مؤقت الدرس";
-      studyStatusText.textContent = completedToday ? "مكتمل اليوم" : "مؤقت الدرس";
-      persistStudyState();
-      updateBackupInfo();
-    }
-
-    function completeSession() {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      isRunning = false;
-      if (!completedToday) {
-        streak += 1;
-        completedToday = true;
+      function persistStudyState() {
+        writeStorage("mazen_streak", String(streak));
+        writeStorage("mazen_backup_streak", String(backupStreak));
       }
-      if (streak > 0) backupStreak = streak;
-      remainingSeconds = 25 * 60;
-      updateStudyUI();
-    }
 
-    toggleTimerBtn.addEventListener("click", () => {
-      if (isRunning) {
+      function formatTime(sec) {
+        const safeSec = Math.max(0, Math.floor(sec));
+        const m = String(Math.floor(safeSec / 60)).padStart(2, "0");
+        const s = String(safeSec % 60).padStart(2, "0");
+        return `${m}:${s}`;
+      }
+
+      function updateStudyUI() {
+        if (streakText) streakText.textContent = `${streak} أيام متتالية`;
+        if (timerText) timerText.textContent = formatTime(remainingSeconds);
+        if (toggleTimerBtn) toggleTimerBtn.textContent = isRunning ? "إيقاف المؤقت" : "بدء مؤقت الدرس";
+        if (studyStatusText) studyStatusText.textContent = completedToday ? "مكتمل اليوم" : "مؤقت الدرس";
+        persistStudyState();
+        updateBackupInfo();
+      }
+
+      function completeSession() {
         clearInterval(timerInterval);
         timerInterval = null;
         isRunning = false;
+        if (!completedToday) {
+          streak += 1;
+          completedToday = true;
+        }
+        if (streak > 0) backupStreak = streak;
+        remainingSeconds = 25 * 60;
         updateStudyUI();
-        return;
       }
-      isRunning = true;
-      updateStudyUI();
-      timerInterval = setInterval(() => {
-        if (remainingSeconds > 0) {
-          remainingSeconds -= 1;
-          timerText.textContent = formatTime(remainingSeconds);
-        } else {
-          completeSession();
+
+      toggleTimerBtn?.addEventListener("click", () => {
+        if (isRunning) {
+          clearInterval(timerInterval);
+          timerInterval = null;
+          isRunning = false;
+          updateStudyUI();
+          return;
         }
-      }, 1000);
-    });
+        isRunning = true;
+        updateStudyUI();
+        timerInterval = setInterval(() => {
+          if (remainingSeconds > 0) {
+            remainingSeconds -= 1;
+            if (timerText) timerText.textContent = formatTime(remainingSeconds);
+          } else {
+            completeSession();
+          }
+        }, 1000);
+      });
 
-    document.getElementById("completeNowBtn").addEventListener("click", completeSession);
+      document.getElementById("completeNowBtn")?.addEventListener("click", completeSession);
 
-    document.getElementById("loseStreakBtn").addEventListener("click", () => {
-      clearInterval(timerInterval);
-      timerInterval = null;
-      isRunning = false;
-      if (streak > 0) backupStreak = streak;
-      streak = 0;
-      completedToday = false;
-      remainingSeconds = 25 * 60;
+      document.getElementById("loseStreakBtn")?.addEventListener("click", () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        isRunning = false;
+        if (streak > 0) backupStreak = streak;
+        streak = 0;
+        completedToday = false;
+        remainingSeconds = 25 * 60;
+        updateStudyUI();
+      });
+
       updateStudyUI();
-    });
 
-    updateStudyUI();
+      // الدردشة: الاسم وحالة الاتصال فقط
+      const CHAT_KEY = "mazen_chat_gold_v1";
+      const chatUsers = [
+        { id: "mazen", name: "مازن", online: true },
+        { id: "youssef", name: "يوسف", online: true },
+        { id: "sara", name: "سارة", online: false },
+        { id: "omar", name: "عمر", online: false }
+      ];
 
-    // الدردشة: الاسم وحالة الاتصال فقط
-    const CHAT_KEY = "mazen_chat_simple_v1";
-    const chatUsers = [
-      { id: "mazen", name: "مازن", online: true },
-      { id: "youssef", name: "يوسف", online: true },
-      { id: "sara", name: "سارة", online: false },
-      { id: "omar", name: "عمر", online: false }
-    ];
+      let activeChatUserId = "mazen";
+      const chatMessages = loadMessages();
 
-    let activeChatUserId = "mazen";
-    const chatMessages = loadMessages();
+      function loadMessages() {
+        const raw = readStorage(CHAT_KEY);
+        if (!raw) return [];
+        try {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) {
+            return parsed.filter(
+              (m) =>
+                m &&
+                typeof m.senderId === "string" &&
+                typeof m.senderName === "string" &&
+                typeof m.text === "string"
+            );
+          }
+        } catch {}
+        return [];
+      }
 
-    function loadMessages() {
-      const raw = readStorage(CHAT_KEY);
-      if (!raw) return [];
-      try {
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed)) {
-          return parsed.filter((m) => m && typeof m.senderId === "string" && typeof m.senderName === "string" && typeof m.text === "string");
-        }
-      } catch {}
-      return [];
-    }
+      function saveMessages() {
+        writeStorage(CHAT_KEY, JSON.stringify(chatMessages));
+      }
 
-    function saveMessages() {
-      writeStorage(CHAT_KEY, JSON.stringify(chatMessages));
-    }
+      function escapeHtml(value) {
+        return String(value || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;");
+      }
 
-    function escapeHtml(value) {
-      return String(value || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;");
-    }
+      function renderUsersPresence() {
+        const box = document.getElementById("usersPresenceList");
+        if (!box) return;
 
-    function renderUsersPresence() {
-      const box = document.getElementById("usersPresenceList");
-      if (!box) return;
+        box.innerHTML = chatUsers
+          .map((u) => {
+            const selected = u.id === activeChatUserId;
+            return `
+              <div class="friend-chip" data-uid="${escapeHtml(u.id)}" style="cursor: pointer; ${selected ? "border: 2px solid #f5d061;" : ""}">
+                <div style="font-weight: 700; color: #f5d061;">${escapeHtml(u.name)}</div>
+                <div class="${u.online ? "ok" : "no"}" style="margin-top: 4px;">
+                  ${u.online ? "متصل" : "غير متصل"}
+                </div>
+              </div>
+            `;
+          })
+          .join("");
 
-      box.innerHTML = chatUsers.map((u) => {
-        const selected = u.id === activeChatUserId;
-        return `
-          <div class="friend-chip" data-uid="${escapeHtml(u.id)}" style="cursor: pointer; ${selected ? "border: 2px solid #1b5e20;" : ""}">
-            <div style="font-weight: 700;">${escapeHtml(u.name)}</div>
-            <div class="${u.online ? "ok" : "no"}" style="margin-top: 4px;">
-              ${u.online ? "متصل" : "غير متصل"}
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      box.querySelectorAll(".friend-chip").forEach((el) => {
-        el.addEventListener("click", () => {
-          activeChatUserId = el.getAttribute("data-uid") || "mazen";
-          chatUsers.forEach((u) => {
-            if (u.id === activeChatUserId) u.online = true;
+        box.querySelectorAll(".friend-chip").forEach((el) => {
+          el.addEventListener("click", () => {
+            activeChatUserId = el.getAttribute("data-uid") || "mazen";
+            chatUsers.forEach((u) => {
+              if (u.id === activeChatUserId) u.online = true;
+            });
+            renderUsersPresence();
+            renderChat();
           });
-          renderUsersPresence();
-          renderChat();
         });
+      }
+
+      function renderChat() {
+        const box = document.getElementById("chatMessages");
+        if (!box) return;
+        const currentUserObj = chatUsers.find((u) => u.id === activeChatUserId) || chatUsers[0];
+
+        box.innerHTML = chatMessages
+          .map((m) => {
+            const isMe = m.senderId === currentUserObj.id;
+            return `
+              <div class="msg ${isMe ? "me" : "other"}">
+                <div class="msg-sender">${escapeHtml(m.senderName)}</div>
+                <div>${escapeHtml(m.text)}</div>
+              </div>
+            `;
+          })
+          .join("");
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function sendChatMessage() {
+        const input = document.getElementById("chatInput");
+        if (!input) return;
+        const text = input.value.trim();
+        if (!text) return;
+
+        const currentUserObj = chatUsers.find((u) => u.id === activeChatUserId) || chatUsers[0];
+        currentUserObj.online = true;
+
+        chatMessages.push({
+          senderId: currentUserObj.id,
+          senderName: currentUserObj.name,
+          text
+        });
+
+        saveMessages();
+        input.value = "";
+        renderUsersPresence();
+        renderChat();
+      }
+
+      document.getElementById("sendChatBtn")?.addEventListener("click", sendChatMessage);
+      document.getElementById("chatInput")?.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") sendChatMessage();
       });
-    }
 
-    function renderChat() {
-      const box = document.getElementById("chatMessages");
-      if (!box) return;
-      const currentUserObj = chatUsers.find((u) => u.id === activeChatUserId) || chatUsers[0];
+      // الكاميرا والـ AI
+      const cameraInput = document.getElementById("cameraInput");
+      const galleryInput = document.getElementById("galleryInput");
+      const imagePreview = document.getElementById("imagePreview");
+      const modeExplainBtn = document.getElementById("modeExplainBtn");
+      const modeQuizBtn = document.getElementById("modeQuizBtn");
+      const aiResultCard = document.getElementById("aiResultCard");
+      const aiResultText = document.getElementById("aiResultText");
+      const runAiBtn = document.getElementById("runAiBtn");
 
-      box.innerHTML = chatMessages.map((m) => {
-        const isMe = m.senderId === currentUserObj.id;
-        return `
-          <div class="msg ${isMe ? "me" : "other"}">
-            <div class="msg-sender">${escapeHtml(m.senderName)}</div>
-            <div>${escapeHtml(m.text)}</div>
-          </div>
-        `;
-      }).join("");
-      box.scrollTop = box.scrollHeight;
-    }
+      let selectedLessonFile = null;
+      let previewObjectUrl = null;
+      let selectedAiMode = "explain";
 
-    function sendChatMessage() {
-      const input = document.getElementById("chatInput");
-      if (!input) return;
-      const text = input.value.trim();
-      if (!text) return;
-
-      const currentUserObj = chatUsers.find((u) => u.id === activeChatUserId) || chatUsers[0];
-      currentUserObj.online = true;
-
-      chatMessages.push({
-        senderId: currentUserObj.id,
-        senderName: currentUserObj.name,
-        text
-      });
-
-      saveMessages();
-      input.value = "";
-      renderUsersPresence();
-      renderChat();
-    }
-
-    document.getElementById("sendChatBtn").addEventListener("click", sendChatMessage);
-    document.getElementById("chatInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") sendChatMessage();
-    });
-
-    // الكاميرا والـ AI
-    const cameraInput = document.getElementById("cameraInput");
-    const galleryInput = document.getElementById("galleryInput");
-    const imagePreview = document.getElementById("imagePreview");
-    const modeExplainBtn = document.getElementById("modeExplainBtn");
-    const modeQuizBtn = document.getElementById("modeQuizBtn");
-    const aiResultCard
+      document.getElementById("cameraBtn")?.addEventListener("click", () => cameraInput?.click());
+      document.getElementById("galleryBtn
