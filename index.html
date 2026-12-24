@@ -629,6 +629,7 @@
       let configuredMinutes = 25;
       let customTimerInterval = null;
       let customTimerRunning = false;
+      let customTimerEndsAt = 0;
 
       function formatClock(sec) {
         const safe = Math.max(0, Math.floor(sec));
@@ -645,6 +646,9 @@
       }
 
       function stopCustomTimer() {
+        if (customTimerRunning) {
+          customSeconds = Math.max(0, Math.ceil((customTimerEndsAt - Date.now()) / 1000));
+        }
         clearInterval(customTimerInterval);
         customTimerInterval = null;
         customTimerRunning = false;
@@ -741,8 +745,10 @@
             if (!currentSub || !lid) return;
             const targetLesson = currentSub.lessons.find((x) => x.id === lid);
             if (!targetLesson) return;
-            activeLessonId = lid;
             stopCustomTimer();
+            if (activeLessonId !== lid) customSeconds = configuredMinutes * 60;
+            activeLessonId = lid;
+            updateCustomTimerDisplay();
             if (activeTimerLessonName) {
               activeTimerLessonName.textContent = `${currentSub.name} — ${targetLesson.title}`;
             }
@@ -852,14 +858,12 @@
         }
         customTimerRunning = true;
         updateCustomTimerDisplay();
+        customTimerEndsAt = Date.now() + customSeconds * 1000;
         customTimerInterval = setInterval(() => {
-          if (customSeconds > 0) {
-            customSeconds -= 1;
-            updateCustomTimerDisplay();
-          } else {
-            stopCustomTimer();
-          }
-        }, 1000);
+          customSeconds = Math.max(0, Math.ceil((customTimerEndsAt - Date.now()) / 1000));
+          if (customSeconds === 0) stopCustomTimer();
+          else updateCustomTimerDisplay();
+        }, 250);
       });
 
       document.getElementById("resetCustomTimerBtn")?.addEventListener("click", () => {
@@ -902,10 +906,10 @@
           const { data, error } = await supabaseClient
             .from("messages")
             .select("id, sender_name, text, created_at")
-            .order("id", { ascending: true })
+            .order("id", { ascending: false })
             .limit(120);
           if (!error && Array.isArray(data)) {
-            chatMessages = data;
+            chatMessages = data.reverse();
             renderChat();
           }
         } catch {}
@@ -961,11 +965,15 @@
             .select("id, sender_name, text, created_at")
             .single();
 
-          if (!error && data && !chatMessages.some((m) => m.id === data.id)) {
+          if (error) {
+            input.value = input.value || text;
+          } else if (data && !chatMessages.some((m) => m.id === data.id)) {
             chatMessages.push(data);
             renderChat();
           }
-        } catch {}
+        } catch {
+          input.value = input.value || text;
+        }
       }
 
       document.getElementById("sendChatBtn")?.addEventListener("click", sendChatMessage);
