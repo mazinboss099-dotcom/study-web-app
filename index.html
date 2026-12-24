@@ -997,5 +997,124 @@
       }
     })();
   </script>
+  <!-- إضافة: الإشعارات + صوت المؤقت + زر الرجوع -->
+  <style>
+    #backToSubjectsBtn, #closeTimerBtn { display:none !important; }
+    header { justify-content:flex-start; gap:12px; }
+    header h1 { flex:1; }
+    #topBack { width:44px; height:44px; min-height:44px; padding:0; border-radius:50%; background:#e11d48; display:flex; align-items:center; justify-content:center; }
+    #topBack.hidden { display:none !important; }
+    #topBack svg { width:24px; height:24px; fill:none; stroke:#fff; stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
+    #toast { position:fixed; z-index:30; top:70px; left:14px; right:14px; max-width:490px; margin:0 auto; padding:12px 16px; background:#1c1f35; color:#fff; border-radius:16px; cursor:pointer; overflow-wrap:anywhere; box-shadow:0 10px 30px rgba(0,0,0,.25); }
+    #navChat { position:relative; }
+    #navChat[data-unread]::after { content:attr(data-unread); position:absolute; top:2px; left:28%; min-width:20px; padding:0 5px; border-radius:10px; background:#e11d48; color:#fff; font-size:11px; }
+  </style>
+  <script>
+    (function () {
+      const $ = (id) => document.getElementById(id);
+      const shown = (id) => !$(id).classList.contains("hidden");
+
+      /* زر الرجوع */
+      const back = document.createElement("button");
+      back.id = "topBack";
+      back.type = "button";
+      back.setAttribute("aria-label", "رجوع");
+      back.innerHTML = '<svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+      document.querySelector("header").prepend(back);
+      back.addEventListener("click", () => {
+        if (shown("tabChat") || shown("tabAi")) $("navStudy").click();
+        else if (shown("lessonTimerCard")) $("closeTimerBtn").click();
+        else if (shown("lessonsView")) $("backToSubjectsBtn").click();
+      });
+      function refresh() {
+        back.classList.toggle("hidden", !["tabChat", "tabAi", "lessonTimerCard", "lessonsView"].some(shown));
+        if (shown("tabChat")) $("navChat").removeAttribute("data-unread");
+      }
+      const watcher = new MutationObserver(refresh);
+      ["tabChat", "tabAi", "lessonTimerCard", "lessonsView"].forEach((id) =>
+        watcher.observe($(id), { attributes: true, attributeFilter: ["class"] }));
+      refresh();
+
+      /* إشعار النظام */
+      async function systemNotify(title, body) {
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        try {
+          const reg = await navigator.serviceWorker?.getRegistration();
+          if (reg) await reg.showNotification(title, { body, dir: "rtl", vibrate: [200, 100, 200] });
+          else new Notification(title, { body, dir: "rtl" });
+        } catch {}
+      }
+
+      /* طلب الإذن وتجهيز الصوت (لازم بعد لمسة من المستخدم) */
+      let audio = null;
+      document.addEventListener("click", () => {
+        try {
+          audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+          audio.resume();
+        } catch {}
+        if ("Notification" in window && Notification.permission === "default" && shown("mainApp")) {
+          Notification.requestPermission();
+        }
+      }, true);
+
+      function ring() {
+        if (!audio) return;
+        for (let i = 0; i < 9; i++) {
+          const start = audio.currentTime + i * 0.3 + Math.floor(i / 3) * 0.5;
+          const osc = audio.createOscillator();
+          const gain = audio.createGain();
+          osc.frequency.value = 880;
+          gain.gain.setValueAtTime(0.4, start);
+          gain.gain.exponentialRampToValueAtTime(0.001, start + 0.25);
+          osc.connect(gain).connect(audio.destination);
+          osc.start(start);
+          osc.stop(start + 0.25);
+        }
+      }
+
+      /* انتهاء المؤقت */
+      let ended = false;
+      new MutationObserver(() => {
+        const now = $("timerStatus").textContent.includes("انتهى");
+        if (now && !ended) {
+          ring();
+          systemNotify("انتهى وقت المذاكرة", $("activeTimerLessonName").textContent);
+        }
+        ended = now;
+      }).observe($("timerStatus"), { childList: true });
+
+      /* رسائل الدردشة الجديدة */
+      let unread = 0;
+      let toastTimer = null;
+      function onMessage(row) {
+        let me = "";
+        try { me = (localStorage.getItem("mazen_user_name") || "").trim(); } catch {}
+        if (!row || !row.text || row.sender_name === me) return;
+        if (document.hidden) systemNotify("رسالة من " + row.sender_name, row.text);
+        if (shown("tabChat") || !shown("mainApp")) return;
+        unread = $("navChat").hasAttribute("data-unread") ? unread + 1 : 1;
+        $("navChat").setAttribute("data-unread", unread);
+        $("toast")?.remove();
+        const toast = document.createElement("div");
+        toast.id = "toast";
+        toast.textContent = "💬 " + row.sender_name + ": " + row.text.slice(0, 80);
+        toast.onclick = () => { $("navChat").click(); toast.remove(); };
+        document.body.appendChild(toast);
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => toast.remove(), 5000);
+      }
+      try {
+        window.supabase
+          .createClient(
+            "https://hmvbtklxcnxaeklipgjy.supabase.co",
+            "sb_publishable_5L35EtbTe-XG4CMDUsaNGQ_bA8sqzQi",
+            { auth: { persistSession: false } }
+          )
+          .channel("notify-messages")
+          .on("postgres_changes", { event: "INSERT", schema: "public", table: "messages" }, (p) => onMessage(p.new))
+          .subscribe();
+      } catch {}
+    })();
+  </script>
 </body>
 </html>
