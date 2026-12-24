@@ -4,95 +4,99 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>مازن للتربية والتعليم</title>
-  <meta name="theme-color" content="#0b0e14" />
+  <meta name="theme-color" content="#4f46e5" />
   <link rel="manifest" href="./manifest.json" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
   <style>
-    :root {
-      color-scheme: dark;
-      --bg: #0b0e14; --surface: #131823; --surface-2: #1a2030;
-      --line: rgba(255,255,255,.08); --line-gold: rgba(232,190,82,.35);
-      --gold: #e8be52; --gold-2: #f6d987; --text: #eef0f5; --muted: #9aa3b5;
-      --on-gold: #15120a;
-      --safe-top: env(safe-area-inset-top, 0px); --safe-bottom: env(safe-area-inset-bottom, 0px);
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; min-height: 100vh; min-height: 100dvh; color: var(--text); background: radial-gradient(ellipse at 50% -10%, rgba(232,190,82,.13), transparent 55%) fixed, var(--bg); }
-    .hidden { display: none !important; }
+    :root { color-scheme: light; --bg:#f4f5fb; --card:#fff; --ink:#1c1f35; --muted:#6b7089; --line:#e6e8f2; --brand:#4f46e5; --brand-2:#7c3aed; --soft:#eeedfd; --field:#f7f8fc; --safe-b:env(safe-area-inset-bottom,0px); --shadow:0 6px 20px rgba(36,38,80,.07); }
+    * { box-sizing:border-box; font-family:"Cairo",system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif; -webkit-tap-highlight-color:transparent; }
+    body { margin:0; background:var(--bg); color:var(--ink); }
+    .hidden { display:none !important; }
+    button { cursor:pointer; border:1px solid transparent; border-radius:14px; min-height:46px; padding:8px 16px; font-size:14px; font-weight:700; flex-shrink:0; transition:transform .12s; }
+    button:active { transform:scale(.96); }
+    button:disabled { opacity:.45; cursor:default; }
+    :focus-visible { outline:3px solid #a5a0f5; outline-offset:2px; }
+    input,select { width:100%; min-width:0; min-height:48px; padding:8px 14px; border-radius:14px; border:1.5px solid var(--line); background:var(--field); color:var(--ink); font-size:16px; }
+    select { appearance:none; -webkit-appearance:none; padding-left:40px; background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(-45deg,transparent 50%,var(--muted) 50%); background-position:16px 50%,22px 50%; background-size:6px 6px; background-repeat:no-repeat; }
+    input:focus,select:focus { outline:none; border-color:var(--brand); background:#fff; }
+    .btn-gold,.btn-primary { background:var(--brand); color:#fff; }
+    .btn-gold { width:100%; margin-top:20px; min-height:54px; font-size:16px; }
+    .btn-outline { background:#fff; color:var(--brand); border-color:#cbc8f7; }
+    .btn-ghost { background:var(--soft); color:var(--brand); }
+    .btn-plus { width:46px; height:46px; padding:0; background:var(--brand); color:#fff; font-size:24px; }
 
-    /* شاشة البداية */
-    .gate-screen { min-height: 100vh; min-height: 100dvh; width: 100%; display: flex; align-items: center; justify-content: center; padding: 24px; }
-    .gate-box { width: 100%; max-width: 390px; background: var(--surface); border: 1px solid var(--line); border-radius: 28px; padding: 40px 24px 32px; text-align: center; box-shadow: 0 24px 60px rgba(0,0,0,.45); }
-    .gate-box::before { content: "م"; display: flex; align-items: center; justify-content: center; width: 72px; height: 72px; margin: 0 auto 18px; border-radius: 22px; background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: var(--on-gold); font-size: 36px; font-weight: 800; }
-    .gate-title { margin: 0; font-size: 24px; font-weight: 800; line-height: 1.5; }
+    .gate-screen { min-height:100vh; min-height:100dvh; display:flex; align-items:center; justify-content:center; padding:24px; background:linear-gradient(160deg,var(--brand),var(--brand-2)); }
+    .gate-box { width:100%; max-width:390px; background:#fff; border-radius:30px; padding:36px 24px; text-align:center; box-shadow:0 24px 60px rgba(20,10,80,.3); }
+    .gate-box::before { content:"📚"; display:block; font-size:56px; line-height:1.3; }
+    .gate-title { margin:8px 0 0; font-size:24px; font-weight:800; }
 
-    /* الأزرار والحقول */
-    button { cursor: pointer; border: 1px solid transparent; border-radius: 12px; min-height: 44px; padding: 10px 16px; font-size: 14px; font-weight: 700; flex-shrink: 0; transition: transform .12s, filter .15s, background-color .15s; }
-    button:hover { filter: brightness(1.08); }
-    button:active { transform: scale(.97); }
-    button:disabled { opacity: .55; cursor: wait; }
-    :focus-visible { outline: 2px solid var(--gold-2); outline-offset: 2px; }
-    .btn-gold { width: 100%; margin-top: 24px; min-height: 52px; background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: var(--on-gold); font-size: 16px; font-weight: 800; border-radius: 14px; }
-    .btn-primary { background: var(--gold); color: var(--on-gold); }
-    .btn-outline { background: transparent; color: var(--gold-2); border-color: var(--line-gold); }
-    .btn-ghost { background: var(--surface-2); color: var(--text); }
-    .btn-icon { background: rgba(232,190,82,.12); color: var(--gold-2); border-color: var(--line-gold); border-radius: 999px; }
-    .btn-plus { width: 44px; height: 44px; padding: 0; border-radius: 14px; background: var(--gold); color: var(--on-gold); font-size: 24px; display: inline-flex; align-items: center; justify-content: center; }
-    input, select { width: 100%; min-width: 0; min-height: 46px; padding: 10px 14px; border-radius: 12px; border: 1px solid var(--line); font-size: 16px; background: #0c1018; color: var(--text); }
-    select { -webkit-appearance: none; appearance: none; padding-left: 40px; background-image: linear-gradient(45deg, transparent 50%, var(--muted) 50%), linear-gradient(-45deg, transparent 50%, var(--muted) 50%); background-position: 16px 50%, 22px 50%; background-size: 6px 6px; background-repeat: no-repeat; }
-    input::placeholder { color: #7d869a; }
-    input:focus, select:focus { outline: none; border-color: var(--gold); box-shadow: 0 0 0 3px rgba(232,190,82,.18); }
+    header { position:sticky; top:0; z-index:10; height:60px; display:flex; align-items:center; justify-content:space-between; padding:0 18px; background:rgba(244,245,251,.92); backdrop-filter:blur(10px); }
+    header h1 { margin:0; font-size:21px; font-weight:800; }
+    .avatar { width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; background:var(--soft); color:var(--brand); font-weight:800; }
+    .container { max-width:520px; margin:0 auto; padding:6px 14px calc(100px + var(--safe-b)); }
+    .card { background:var(--card); border-radius:22px; padding:16px; margin-bottom:14px; box-shadow:var(--shadow); }
+    .stack { display:flex; flex-direction:column; gap:10px; }
+    .row { display:flex; gap:8px; align-items:center; min-width:0; }
+    .between { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+    .between>div { min-width:0; overflow-wrap:anywhere; }
+    .note { font-size:13px; color:var(--muted); line-height:1.8; }
 
-    /* التخطيط */
-    header { position: sticky; top: 0; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: calc(64px + var(--safe-top)); padding: var(--safe-top) 16px 0; background: rgba(11,14,20,.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
-    header h1 { margin: 0; font-size: 19px; font-weight: 800; }
-    .container { width: 100%; max-width: 520px; margin: 0 auto; padding: 16px 14px calc(96px + var(--safe-bottom)); }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px; margin-bottom: 14px; }
-    .stack { display: flex; flex-direction: column; gap: 10px; }
-    .row { display: flex; gap: 8px; align-items: center; min-width: 0; }
-    .between { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-    .between > div { min-width: 0; overflow-wrap: anywhere; }
+    .hero { border-radius:24px; padding:20px; margin-bottom:14px; color:#fff; background:linear-gradient(135deg,var(--brand),var(--brand-2)); box-shadow:0 12px 28px rgba(79,70,229,.3); }
+    .hero b { display:block; font-size:20px; overflow-wrap:anywhere; }
+    .hero span { font-size:13px; opacity:.9; }
+    .bar { height:8px; border-radius:9px; overflow:hidden; background:var(--line); margin-top:10px; }
+    .bar i { display:block; height:100%; border-radius:9px; background:var(--c,var(--brand)); }
+    .hero .bar { background:rgba(255,255,255,.25); --c:#fff; }
 
-    /* المذاكرة */
-    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
-    .section-title { margin: 0; min-width: 0; font-size: 18px; font-weight: 800; overflow-wrap: anywhere; }
-    .subject-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 68px; padding: 14px; background: var(--surface-2); border: 1px solid var(--line); border-inline-start: 4px solid var(--gold); border-radius: 14px; cursor: pointer; transition: transform .12s; }
-    .subject-item:active { transform: scale(.99); }
-    .subject-item > div { min-width: 0; }
-    .subject-name { font-size: 16px; font-weight: 700; overflow-wrap: anywhere; }
-    .subject-meta { font-size: 12px; color: var(--muted); margin-top: 5px; }
-    .lesson-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 14px; }
-    .lesson-title-btn { flex: 1 1 0; min-width: 0; background: transparent; color: var(--text); text-align: right; font-size: 15px; padding: 6px; overflow-wrap: anywhere; }
-    .mark-box { width: 44px; height: 44px; padding: 0; font-size: 17px; font-weight: 800; }
-    .mark-box.done { background: rgba(52,199,110,.16); color: #6ee7a0; border-color: rgba(110,231,160,.45); }
-    .mark-box.not-done { background: rgba(255,107,107,.12); color: #ff9d97; border-color: rgba(255,157,151,.35); }
-    .timer-display { direction: ltr; font-size: 56px; font-weight: 800; font-variant-numeric: tabular-nums; text-align: center; color: var(--gold-2); margin: 16px 0; padding: 14px; background: #0c1018; border-radius: 16px; }
+    .section-head { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+    .section-title { margin:0; min-width:0; font-size:18px; font-weight:800; overflow-wrap:anywhere; }
+    #subjectsList { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    #subjectsList>.note { grid-column:1/-1; text-align:center; padding:20px 0; }
+    .subject-item { --c:#4f46e5; min-width:0; padding:14px; border-radius:18px; background:color-mix(in srgb,var(--c) 9%,#fff); cursor:pointer; }
+    .subject-item:nth-child(4n+2) { --c:#0d9488; }
+    .subject-item:nth-child(4n+3) { --c:#ea580c; }
+    .subject-item:nth-child(4n+4) { --c:#db2777; }
+    .subject-icon { width:42px; height:42px; border-radius:13px; display:flex; align-items:center; justify-content:center; background:var(--c); color:#fff; font-size:20px; font-weight:800; margin-bottom:10px; }
+    .subject-name { font-size:16px; font-weight:800; overflow-wrap:anywhere; }
+    .subject-meta { font-size:12px; color:var(--muted); }
+    .lesson-row { display:flex; align-items:center; gap:8px; padding:8px; border:1.5px solid var(--line); border-radius:16px; }
+    .lesson-title-btn { flex:1 1 0; min-width:0; background:transparent; color:var(--ink); text-align:right; font-size:15px; overflow-wrap:anywhere; }
+    .lesson-title-btn::before { content:"⏱"; margin-left:10px; }
+    .mark-box { width:46px; height:46px; padding:0; font-size:18px; }
+    .mark-box.done { background:#dcfce7; color:#15803d; }
+    .mark-box.not-done { background:#fee2e2; color:#dc2626; }
 
-    /* الدردشة */
-    .container.chat-mode { padding: 12px 12px calc(12px + var(--safe-bottom)); }
-    .chat-panel { display: flex; flex-direction: column; margin: 0; padding: 12px; min-height: 320px; height: calc(100vh - 88px - var(--safe-top) - var(--safe-bottom)); height: calc(100dvh - 88px - var(--safe-top) - var(--safe-bottom)); }
-    .chat-box { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; gap: 8px; padding: 4px 2px 12px; }
-    .chat-box:empty::before { content: "لا توجد رسائل بعد"; margin: auto; color: var(--muted); font-size: 14px; }
-    .msg { max-width: 84%; flex-shrink: 0; padding: 10px 14px; border-radius: 18px; line-height: 1.6; font-size: 15px; overflow-wrap: anywhere; }
-    .msg.me { align-self: flex-start; background: linear-gradient(135deg, var(--gold), var(--gold-2)); color: var(--on-gold); border-start-start-radius: 5px; }
-    .msg.other { align-self: flex-end; background: var(--surface-2); border: 1px solid var(--line); border-start-end-radius: 5px; }
-    .msg-sender { font-size: 11px; font-weight: 800; color: var(--gold); margin-bottom: 2px; }
-    .msg.me .msg-sender { color: #5c4a12; }
-    .chat-composer { padding-top: 10px; border-top: 1px solid var(--line); }
+    .ring { --p:100; width:230px; height:230px; margin:18px auto; border-radius:50%; display:flex; align-items:center; justify-content:center; background:conic-gradient(var(--brand) calc(var(--p)*1%),var(--soft) 0); }
+    .ring>div { width:202px; height:202px; border-radius:50%; background:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .timer-display { direction:ltr; font-size:48px; font-weight:800; font-variant-numeric:tabular-nums; line-height:1.3; }
+    .chips { display:grid; grid-template-columns:repeat(4,1fr); gap:8px; margin-bottom:10px; }
+    .chip { padding:8px 2px; background:var(--field); color:var(--ink); border-color:var(--line); }
+    .chip.active { background:var(--brand); color:#fff; border-color:var(--brand); }
+    .stepper { display:grid; grid-template-columns:52px 1fr 52px; gap:8px; margin-bottom:14px; }
+    .stepper input { text-align:center; font-weight:800; }
 
-    /* الدرس AI */
-    .preview-box { height: 210px; margin: 14px 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #0c1018; border: 2px dashed var(--line-gold); border-radius: 16px; }
-    .preview-box img { width: 100%; height: 100%; object-fit: contain; }
-    .segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin: 12px 0; padding: 4px; background: #0c1018; border-radius: 14px; }
-    .seg-btn { background: transparent; color: var(--muted); }
-    .seg-btn.active { background: var(--gold); color: var(--on-gold); }
+    .container.chat-mode { padding:4px 12px 0; }
+    .chat-panel { display:flex; flex-direction:column; margin:0; padding:12px; min-height:240px; height:calc(100vh - 150px - var(--safe-b)); height:calc(100dvh - 150px - var(--safe-b)); }
+    .chat-box { flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:8px; padding-bottom:10px; }
+    .chat-box:empty::before { content:"لا توجد رسائل بعد"; margin:auto; color:var(--muted); }
+    .msg { max-width:84%; flex-shrink:0; padding:8px 14px; border-radius:18px; line-height:1.7; overflow-wrap:anywhere; }
+    .msg.me { align-self:flex-start; background:var(--brand); color:#fff; border-start-start-radius:5px; }
+    .msg.other { align-self:flex-end; background:var(--bg); border-start-end-radius:5px; }
+    .msg-sender { font-size:11px; font-weight:800; opacity:.75; }
 
-    /* الشريط السفلي */
-    .bottom-nav { position: fixed; z-index: 10; bottom: calc(10px + var(--safe-bottom)); left: 12px; right: 12px; max-width: 492px; margin: 0 auto; display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; padding: 6px; background: rgba(26,32,48,.95); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border: 1px solid var(--line); border-radius: 22px; box-shadow: 0 12px 32px rgba(0,0,0,.45); }
-    .nav-btn { display: flex; flex-direction: column; align-items: center; gap: 3px; min-height: 52px; padding: 7px 4px; font-size: 12px; background: transparent; color: var(--muted); border-radius: 16px; }
-    .nav-btn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-    .nav-btn.active { background: rgba(232,190,82,.14); color: var(--gold-2); }
-    .note { font-size: 13px; color: var(--muted); line-height: 1.7; }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+    .preview-box { height:200px; margin:14px 0; display:flex; align-items:center; justify-content:center; overflow:hidden; border:2px dashed #cbc8f7; border-radius:18px; background:var(--field); }
+    .preview-box img { width:100%; height:100%; object-fit:contain; }
+    .segmented { display:grid; grid-template-columns:1fr 1fr; gap:4px; margin:12px 0; padding:4px; background:var(--soft); border-radius:18px; }
+    .seg-btn { background:transparent; color:var(--muted); }
+    .seg-btn.active { background:#fff; color:var(--brand); box-shadow:var(--shadow); }
+    #aiResultCard { background:var(--field); box-shadow:none; }
+    #aiResultText { color:var(--ink); }
+
+    .bottom-nav { position:fixed; z-index:20; bottom:0; left:0; right:0; display:grid; grid-template-columns:repeat(3,1fr); padding:8px 10px calc(8px + var(--safe-b)); background:#fff; border-top:1px solid var(--line); border-radius:24px 24px 0 0; box-shadow:0 -6px 24px rgba(36,38,80,.08); }
+    .nav-btn { display:flex; flex-direction:column; align-items:center; gap:2px; padding:5px; font-size:12px; background:transparent; color:var(--muted); }
+    .nav-btn svg { width:23px; height:23px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+    .nav-btn.active { background:var(--soft); color:var(--brand); }
   </style>
 </head>
 <body>
@@ -117,14 +121,16 @@
   <div id="mainApp" class="hidden">
     <header>
       <h1 id="pageTitle">المذاكرة</h1>
-      <button id="openChatTopBtn" class="btn-icon" type="button">الدردشة</button>
+      <div id="userAvatar" class="avatar"></div>
     </header>
 
     <div id="appContainer" class="container">
       <!-- تبويب المذاكرة: مواد -> دروس بعلامة صح/خطأ -> مؤقت مخصص -->
       <section id="tabStudy">
         <!-- عرض المواد -->
-        <div id="subjectsView" class="card">
+        <div id="subjectsView">
+          <div id="hero" class="hero"></div>
+          <div class="card">
           <div class="section-head">
             <h2 class="section-title">المواد الدراسية</h2>
             <button id="toggleAddSubjectBtn" class="btn-plus" type="button" title="إضافة مادة">+</button>
@@ -135,7 +141,8 @@
             <button id="addSubjectConfirmBtn" class="btn-primary" type="button">إضافة</button>
           </div>
 
-          <div id="subjectsList" class="stack"></div>
+          <div id="subjectsList"></div>
+          </div>
         </div>
 
         <!-- عرض دروس المادة المختارة -->
@@ -164,15 +171,20 @@
               <div class="note">الدرس المحدد</div>
               <div id="activeTimerLessonName" style="font-weight: 800; font-size: 15px;"></div>
             </div>
-            <button id="closeTimerBtn" class="btn-ghost" type="button">إغلاق</button>
+            <button id="closeTimerBtn" class="btn-ghost" type="button">→ الدروس</button>
           </div>
 
-          <div class="row" style="margin-top: 10px;">
-            <input id="customMinutesInput" type="number" min="1" max="300" value="25" placeholder="عدد الدقائق..." />
-            <button id="setCustomMinutesBtn" class="btn-outline" type="button">ضبط الزمن</button>
-          </div>
+          <div id="timerRing" class="ring"><div>
+            <div id="customTimerDisplay" class="timer-display">25:00</div>
+            <div id="timerStatus" class="note">جاهز</div>
+          </div></div>
 
-          <div id="customTimerDisplay" class="timer-display">25:00</div>
+          <div class="chips"><button class="chip" type="button" data-min="15">15 د</button><button class="chip" type="button" data-min="25">25 د</button><button class="chip" type="button" data-min="45">45 د</button><button class="chip" type="button" data-min="60">60 د</button></div>
+          <div class="stepper">
+            <button id="minusBtn" class="btn-ghost" type="button" aria-label="إنقاص 5 دقائق">−5</button>
+            <input id="customMinutesInput" type="number" inputmode="numeric" min="1" max="300" value="25" aria-label="عدد الدقائق" />
+            <button id="plusBtn" class="btn-ghost" type="button" aria-label="زيادة 5 دقائق">+5</button>
+          </div>
 
           <div class="row">
             <button id="toggleCustomTimerBtn" class="btn-primary" style="flex: 1;" type="button">بدء</button>
@@ -219,7 +231,7 @@
 
           <button id="runAiBtn" class="btn-primary" style="width: 100%;" type="button">تنفيذ</button>
 
-          <div id="aiResultCard" class="card hidden" style="margin-top: 14px; background: #090c12;">
+          <div id="aiResultCard" class="card hidden" style="margin-top: 14px;">
             <div id="aiResultText" class="note" style="white-space: pre-line; font-size: 14px;"></div>
           </div>
         </div>
@@ -444,6 +456,16 @@
         if (toggleCustomTimerBtn) {
           toggleCustomTimerBtn.textContent = customTimerRunning ? "إيقاف" : "بدء";
         }
+        const total = configuredMinutes * 60;
+        document.getElementById("timerRing").style.setProperty("--p", (customSeconds / total) * 100);
+        document.getElementById("timerStatus").textContent =
+          customTimerRunning ? "ركّز في درسك" : customSeconds === 0 ? "انتهى الوقت 🎉" : customSeconds < total ? "متوقف مؤقتاً" : "جاهز";
+        document.querySelectorAll(".chip, #minusBtn, #plusBtn, #customMinutesInput").forEach((el) => {
+          el.disabled = customTimerRunning;
+        });
+        document.querySelectorAll(".chip").forEach((c) => {
+          c.classList.toggle("active", Number(c.dataset.min) === configuredMinutes);
+        });
       }
 
       function stopCustomTimer() {
@@ -462,6 +484,12 @@
 
       function renderSubjects() {
         if (!subjectsList) return;
+        const all = subjects.flatMap((x) => (Array.isArray(x.lessons) ? x.lessons : []));
+        const done = all.filter((l) => l.status === true).length;
+        const pct = all.length ? Math.round((done / all.length) * 100) : 0;
+        document.getElementById("hero").innerHTML =
+          `<b>أهلاً ${escapeHtml(savedUserName)} 👋</b><span>أنجزت ${done} من ${all.length} دروس (${pct}%)</span><div class="bar"><i style="width:${pct}%"></i></div>`;
+        document.getElementById("userAvatar").textContent = Array.from(savedUserName)[0] || "";
         if (!subjects.length) {
           subjectsList.innerHTML = `<div class="note">اضغط على زر (+) لإضافة مادة مثل الكيمياء أو الفيزياء.</div>`;
           return;
@@ -474,11 +502,10 @@
               : 0;
             return `
               <div class="subject-item" data-sub-id="${escapeHtml(sub.id)}">
-                <div>
-                  <div class="subject-name">${escapeHtml(sub.name)}</div>
-                  <div class="subject-meta">الدروس: ${lessonsCount} | المكتملة: ${doneCount}</div>
-                </div>
-                <span class="note">←</span>
+                <div class="subject-icon">${escapeHtml(Array.from(sub.name.replace(/^ال/, ""))[0])}</div>
+                <div class="subject-name">${escapeHtml(sub.name)}</div>
+                <div class="subject-meta">${doneCount} من ${lessonsCount} دروس</div>
+                <div class="bar"><i style="width:${lessonsCount ? (doneCount / lessonsCount) * 100 : 0}%"></i></div>
               </div>
             `;
           })
@@ -554,6 +581,8 @@
               activeTimerLessonName.textContent = `${currentSub.name} — ${targetLesson.title}`;
             }
             lessonTimerCard?.classList.remove("hidden");
+            lessonsView?.classList.add("hidden");
+            window.scrollTo(0, 0);
           });
         });
       }
@@ -639,15 +668,21 @@
         if (e.key === "Enter") createLesson();
       });
 
-      document.getElementById("setCustomMinutesBtn")?.addEventListener("click", () => {
-        const mins = Number(customMinutesInput?.value || 25);
-        const validMins = Number.isFinite(mins) && mins >= 1 ? Math.min(300, Math.floor(mins)) : 25;
-        configuredMinutes = validMins;
-        if (customMinutesInput) customMinutesInput.value = String(validMins);
+      function setMinutes(value, updateInput = true) {
+        const mins = Math.floor(Number(value));
+        if (!Number.isFinite(mins) || mins < 1) return;
+        configuredMinutes = Math.min(300, mins);
+        if (updateInput || mins > 300) customMinutesInput.value = String(configuredMinutes);
         stopCustomTimer();
-        customSeconds = validMins * 60;
+        customSeconds = configuredMinutes * 60;
         updateCustomTimerDisplay();
-      });
+      }
+
+      customMinutesInput.addEventListener("input", () => setMinutes(customMinutesInput.value, false));
+      customMinutesInput.addEventListener("change", () => { customMinutesInput.value = String(configuredMinutes); });
+      document.querySelectorAll(".chip").forEach((c) => c.addEventListener("click", () => setMinutes(c.dataset.min)));
+      document.getElementById("minusBtn").addEventListener("click", () => setMinutes(Math.max(1, configuredMinutes - 5)));
+      document.getElementById("plusBtn").addEventListener("click", () => setMinutes(configuredMinutes + 5));
 
       toggleCustomTimerBtn?.addEventListener("click", () => {
         if (customTimerRunning) {
@@ -662,7 +697,10 @@
         customTimerEndsAt = Date.now() + customSeconds * 1000;
         customTimerInterval = setInterval(() => {
           customSeconds = Math.max(0, Math.ceil((customTimerEndsAt - Date.now()) / 1000));
-          if (customSeconds === 0) stopCustomTimer();
+          if (customSeconds === 0) {
+            stopCustomTimer();
+            navigator.vibrate?.(500);
+          }
           else updateCustomTimerDisplay();
         }, 250);
       });
@@ -677,6 +715,7 @@
         stopCustomTimer();
         activeLessonId = null;
         lessonTimerCard?.classList.add("hidden");
+        lessonsView?.classList.remove("hidden");
       });
 
       updateCustomTimerDisplay();
@@ -917,7 +956,6 @@
         if (tabName === "chat") {
           tabChat?.classList.remove("hidden");
           navChat?.classList.add("active");
-          bottomNav?.classList.add("hidden");
           appContainer?.classList.add("chat-mode");
           if (pageTitle) pageTitle.textContent = "الدردشة";
           if (document.getElementById("openChatTopBtn")) {
