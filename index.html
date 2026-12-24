@@ -387,20 +387,6 @@
       syncCurrentUserInList();
 
       // التثبيت وإدخال الاسم ثم الدخول المباشر
-      let deferredPrompt = null;
-
-      function isAppAlreadyInstalled() {
-        try {
-          const standaloneDisplay =
-            Boolean(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
-            Boolean(navigator.standalone);
-          const storedFlag = readStorage("pwa_installed") === "true";
-          return standaloneDisplay || storedFlag;
-        } catch {
-          return false;
-        }
-      }
-
       const installBtn = document.getElementById("installBtn");
       const installStep = document.getElementById("installStep");
       const nameStep = document.getElementById("nameStep");
@@ -409,17 +395,20 @@
       const onboardingGate = document.getElementById("onboardingGate");
       const mainApp = document.getElementById("mainApp");
 
-      function showNamePromptStep() {
-        mainApp?.classList.add("hidden");
-        onboardingGate?.classList.remove("hidden");
-        installStep?.classList.add("hidden");
-        nameStep?.classList.remove("hidden");
-        if (userNameInput && !userNameInput.value) {
-          userNameInput.focus();
+      let deferredPrompt = null;
+
+      function isStandaloneMode() {
+        try {
+          return (
+            Boolean(window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) ||
+            Boolean(navigator.standalone)
+          );
+        } catch {
+          return false;
         }
       }
 
-      function enterMainAppDirectly() {
+      function openMainApp() {
         syncCurrentUserInList();
         onboardingGate?.classList.add("hidden");
         mainApp?.classList.remove("hidden");
@@ -429,29 +418,39 @@
         initSupabaseChat();
       }
 
-      function onInstallCompleted() {
-        writeStorage("pwa_installed", "true");
-        if (savedUserName) {
-          enterMainAppDirectly();
-        } else {
-          showNamePromptStep();
+      function showNameStep() {
+        onboardingGate?.classList.remove("hidden");
+        mainApp?.classList.add("hidden");
+        installStep?.classList.add("hidden");
+        nameStep?.classList.remove("hidden");
+        if (userNameInput) {
+          userNameInput.focus();
         }
       }
 
-      function syncInstallGate() {
-        if (isAppAlreadyInstalled()) {
-          writeStorage("pwa_installed", "true");
-          if (savedUserName) {
-            enterMainAppDirectly();
-          } else {
-            showNamePromptStep();
-          }
-        } else {
-          mainApp?.classList.add("hidden");
-          onboardingGate?.classList.remove("hidden");
-          installStep?.classList.remove("hidden");
-          nameStep?.classList.add("hidden");
+      function showInstallStep() {
+        onboardingGate?.classList.remove("hidden");
+        mainApp?.classList.add("hidden");
+        installStep?.classList.remove("hidden");
+        nameStep?.classList.add("hidden");
+      }
+
+      function initOnboardingFlow() {
+        const alreadyInstalled = isStandaloneMode() || readStorage("pwa_installed") === "true";
+        const hasSavedName = Boolean((readStorage("mazen_user_name") || "").trim());
+
+        if (alreadyInstalled && hasSavedName) {
+          savedUserName = (readStorage("mazen_user_name") || "").trim();
+          openMainApp();
+          return;
         }
+
+        if (alreadyInstalled && !hasSavedName) {
+          showNameStep();
+          return;
+        }
+
+        showInstallStep();
       }
 
       window.addEventListener("beforeinstallprompt", (e) => {
@@ -460,26 +459,29 @@
       });
 
       window.addEventListener("appinstalled", () => {
-        onInstallCompleted();
+        writeStorage("pwa_installed", "true");
+        deferredPrompt = null;
+        if ((readStorage("mazen_user_name") || "").trim()) {
+          savedUserName = (readStorage("mazen_user_name") || "").trim();
+          openMainApp();
+        } else {
+          showNameStep();
+        }
       });
 
       installBtn?.addEventListener("click", async () => {
         if (deferredPrompt) {
           try {
             deferredPrompt.prompt();
-            const choice = await deferredPrompt.userChoice;
-            if (choice && choice.outcome === "accepted") {
-              deferredPrompt = null;
-              onInstallCompleted();
-              return;
-            }
+            await deferredPrompt.userChoice;
           } catch {}
           deferredPrompt = null;
         }
-        onInstallCompleted();
+        writeStorage("pwa_installed", "true");
+        showNameStep();
       });
 
-      function submitUserName() {
+      function handleSaveName() {
         const cleanName = (userNameInput?.value || "").trim();
         if (!cleanName) {
           userNameInput?.focus();
@@ -487,15 +489,14 @@
         }
         savedUserName = cleanName;
         writeStorage("mazen_user_name", cleanName);
-        enterMainAppDirectly();
+        writeStorage("pwa_installed", "true");
+        openMainApp();
       }
 
-      saveNameBtn?.addEventListener("click", submitUserName);
+      saveNameBtn?.addEventListener("click", handleSaveName);
       userNameInput?.addEventListener("keydown", (e) => {
-        if (e.key === "Enter") submitUserName();
+        if (e.key === "Enter") handleSaveName();
       });
-
-      syncInstallGate();
 
       // المذاكرة والسلسلة
       const savedStreak = Number(readStorage("mazen_streak", "5"));
@@ -580,8 +581,6 @@
         remainingSeconds = 25 * 60;
         updateStudyUI();
       });
-
-      updateStudyUI();
 
       function escapeHtml(value) {
         return String(value || "")
@@ -805,4 +804,135 @@
       runAiBtn?.addEventListener("click", async () => {
         if (!selectedLessonFile) {
           aiResultCard?.classList.remove("hidden");
-          
+          if (aiResultText) aiResultText.textContent = "اختر صورة الدرس أولاً.";
+          return;
+        }
+
+        const level = document.getElementById("studentLevel")?.value || "متوسط";
+        if (runAiBtn) runAiBtn.disabled = true;
+        aiResultCard?.classList.remove("hidden");
+        if (aiResultText) aiResultText.textContent = "جاري المعالجة...";
+
+        try {
+          let recognizedText = "";
+          if (window.Tesseract && typeof window.Tesseract.recognize === "function") {
+            const result = await window.Tesseract.recognize(selectedLessonFile, "ara+eng");
+            recognizedText = (result && result.data && result.data.text) ? result.data.text : "";
+          }
+          if (aiResultText) {
+            aiResultText.textContent = buildLessonOutput(recognizedText, level, selectedAiMode);
+          }
+        } catch {
+          if (aiResultText) {
+            aiResultText.textContent = buildLessonOutput("", level, selectedAiMode);
+          }
+        } finally {
+          if (runAiBtn) runAiBtn.disabled = false;
+        }
+      });
+
+      // التنقل والإعدادات
+      const tabStudy = document.getElementById("tabStudy");
+      const tabChat = document.getElementById("tabChat");
+      const tabAi = document.getElementById("tabAi");
+      const tabSettings = document.getElementById("tabSettings");
+      const pageTitle = document.getElementById("pageTitle");
+      const navStudy = document.getElementById("navStudy");
+      const navChat = document.getElementById("navChat");
+      const navAi = document.getElementById("navAi");
+
+      function showTab(tabName) {
+        tabStudy?.classList.add("hidden");
+        tabChat?.classList.add("hidden");
+        tabAi?.classList.add("hidden");
+        tabSettings?.classList.add("hidden");
+        navStudy?.classList.remove("active");
+        navChat?.classList.remove("active");
+        navAi?.classList.remove("active");
+
+        if (tabName === "study") {
+          tabStudy?.classList.remove("hidden");
+          navStudy?.classList.add("active");
+          if (pageTitle) pageTitle.textContent = "مازن للتربية والتعليم";
+        } else if (tabName === "chat") {
+          tabChat?.classList.remove("hidden");
+          navChat?.classList.add("active");
+          if (pageTitle) pageTitle.textContent = "الدردشة";
+          renderUsersPresence();
+          renderChat();
+          loadSupabaseMessages();
+        } else if (tabName === "ai") {
+          tabAi?.classList.remove("hidden");
+          navAi?.classList.add("active");
+          if (pageTitle) pageTitle.textContent = "الدرس AI";
+        } else if (tabName === "settings") {
+          tabSettings?.classList.remove("hidden");
+          if (pageTitle) pageTitle.textContent = "الإعدادات";
+          updateBackupInfo();
+        }
+      }
+
+      navStudy?.addEventListener("click", () => showTab("study"));
+      navChat?.addEventListener("click", () => showTab("chat"));
+      navAi?.addEventListener("click", () => showTab("ai"));
+      document.getElementById("openSettingsBtn")?.addEventListener("click", () => showTab("settings"));
+      document.getElementById("backFromSettingsBtn")?.addEventListener("click", () => showTab("study"));
+
+      function updateBackupInfo() {
+        const el = document.getElementById("backupInfo");
+        if (el) {
+          el.textContent = `الحالية: ${streak} | المحفوظة: ${backupStreak}`;
+        }
+      }
+
+      document.getElementById("recoverBtn")?.addEventListener("click", async () => {
+        const entered = document.getElementById("recoverPassInput")?.value || "";
+        const currentHash = await passwordHashPromise;
+        const enteredHash = await sha256(entered);
+        const msgEl = document.getElementById("settingsMsg");
+
+        if (enteredHash === currentHash) {
+          const target = backupStreak > 0 ? backupStreak : 1;
+          streak = target;
+          updateStudyUI();
+          if (msgEl) {
+            msgEl.style.color = "#f5d061";
+            msgEl.textContent = `تم الاسترجاع إلى ${target} أيام.`;
+          }
+        } else if (msgEl) {
+          msgEl.style.color = "#e06c6c";
+          msgEl.textContent = "كلمة المرور غير صحيحة.";
+        }
+      });
+
+      document.getElementById("changePassBtn")?.addEventListener("click", async () => {
+        const nextPass = (document.getElementById("newPassInput")?.value || "").trim();
+        const msgEl = document.getElementById("settingsMsg");
+        if (nextPass.length < 4) {
+          if (msgEl) {
+            msgEl.style.color = "#e06c6c";
+            msgEl.textContent = "4 أحرف أو أرقام على الأقل.";
+          }
+          return;
+        }
+        const nextHash = await sha256(nextPass);
+        passwordHashPromise = Promise.resolve(nextHash);
+        writeStorage("mazen_pass_hash", nextHash);
+        const inp = document.getElementById("newPassInput");
+        if (inp) inp.value = "";
+        if (msgEl) {
+          msgEl.style.color = "#f5d061";
+          msgEl.textContent = "تم التحديث.";
+        }
+      });
+
+      updateStudyUI();
+      initOnboardingFlow();
+
+      if (onboardingGate?.classList.contains("hidden") && mainApp?.classList.contains("hidden")) {
+        onboardingGate.classList.remove("hidden");
+      }
+    })();
+  </script>
+</body>
+</html>
